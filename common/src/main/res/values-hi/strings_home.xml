@@ -119,4 +119,12 @@
     <!-- Menu da borda de baixo (EdgeMenuService) -->
     <string name="overlay_back">पीछे</string>
     <string name="overlay_home">होम</string>
+    <string name="home_wifi">Wi-Fi</string>
+    <string name="home_now_playing_media">मीडिया</string>
+    <string name="home_dock_maps">मैप्स</string>
+    <string name="home_dock_maps_title">Google Maps / नेविगेशन</string>
+    <string name="home_dock_spotify">SPOTIFY</string>
+    <string name="home_dock_spotify_title">Spotify</string>
+    <string name="home_dock_youtube">YOUTUBE</string>
+    <string name="home_dock_youtube_title">YouTube</string>
 </resources>

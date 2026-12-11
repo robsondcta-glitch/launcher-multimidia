@@ -188,4 +188,22 @@
     <string name="settings_help_hide_bottom_bar">A central de fábrica costuma mostrar uma barra flutuante com Início, Voltar e volume. Com esta opção ligada, essa barra some enquanto você usa os apps desta suíte — e volta ao abrir um app de fora. Se sentir falta do Voltar ou do volume, use o Menu da borda ou desligue esta opção.</string>
     <string name="settings_help_audio_sources">O rádio pode ficar mais alto que o Bluetooth, por exemplo, sem um atrapalhar o outro. Arraste o controle e solte o dedo para gravar o valor. A mudança vale na hora para aquela fonte.</string>
     <string name="settings_help_music_max">Define o teto do volume dos apps de música do Android (como o player de MP3). Valores mais baixos evitam surtos altos demais; valores mais altos permitem subir mais. Não substitui o volume geral da central.</string>
+    <string name="settings_connections_section">Conexões e Atalhos</string>
+    <string name="settings_wifi">Wi-Fi e Internet</string>
+    <string name="settings_wifi_hint">Conectar a redes sem fio ou roteador do celular</string>
+    <string name="settings_bluetooth">Bluetooth</string>
+    <string name="settings_bluetooth_hint">Parear celulares e dispositivos de áudio</string>
+    <string name="settings_carplay_auto">CarPlay / Android Auto</string>
+    <string name="settings_carplay_auto_hint">Abrir o app de conexão com o celular</string>
+    <string name="settings_sound_section">Som</string>
+    <string name="settings_android_sound">Som e Equalizador</string>
+    <string name="settings_android_sound_hint">Volumes do sistema, equalizador e efeitos de áudio</string>
+    <string name="settings_android_display">Tela do Android</string>
+    <string name="settings_android_display_hint">Opções de brilho, descanso e escala do sistema</string>
+    <string name="settings_android_all">Configurações do Android</string>
+    <string name="settings_android_all_hint">Apps instalados, armazenamento, contas, data e hora</string>
+    <string name="settings_open_camera">Abrir câmera</string>
+    <string name="settings_open_camera_hint">Visualizar a câmera de ré, frontal ou 360</string>
+    <string name="settings_open_nav">Abrir navegação</string>
+    <string name="settings_open_nav_hint">Iniciar o app de GPS configurado (Google Maps, Waze…)</string>
 </resources>

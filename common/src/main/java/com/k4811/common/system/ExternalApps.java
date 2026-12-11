@@ -5,6 +5,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.audiofx.AudioEffect;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
@@ -12,10 +14,12 @@ import android.widget.Toast;
 
 import com.k4811.common.Apps;
 import com.k4811.common.R;
+import com.k4811.common.config.LauncherConfig;
 
 /**
- * Head-unit apps that K4811 only launches (they don't become our own screens): AUX, video,
- * 360 camera, Z-Link (CarPlay / Android Auto) and the NWD settings menus.
+ * Head-unit and multimedia apps launched by the suite, with hybrid support: uses NWD services and
+ * suite apps first when present, and falls back to native head-unit apps or standard Android
+ * actions on other Android head units.
  */
 public final class ExternalApps {
     private ExternalApps() {
@@ -29,6 +33,70 @@ public final class ExternalApps {
     public static final String PKG_FACTORY = "com.nwd.factory.setting";
     /** Z-Link: wired/wireless CarPlay and Android Auto on NWD units. */
     public static final String PKG_ZLINK = "com.zjinnova.zlink";
+
+    private static final String ACTION_BT_SERVICE = "com.bt.ACTION_START_SERVICE";
+
+    private static final String[] RADIO_FALLBACKS = {
+        "com.ts.main.radio", "com.syu.radio", "com.xyauto.radio", "com.tw.radio",
+        "com.autochips.fmradio", "com.fyt.radio", "com.hzbhd.radio", "com.ankai.radio",
+        "com.android.fmradio", "com.caf.fmradio", "com.mediatek.fmradio"
+    };
+
+    private static final String[] PHONE_FALLBACKS = {
+        "com.ts.bt", "com.syu.bt", "com.xyauto.bt", "com.autochips.bluetooth",
+        "com.tw.bt", "com.hzbhd.bt", "com.ankai.bluetooth", "com.android.dialer"
+    };
+
+    private static final String[] BT_MUSIC_FALLBACKS = {
+        "com.syu.btmusic", "com.xyauto.btmusic", "com.autochips.btmusic",
+        "com.ts.bt", "com.syu.bt", "com.xyauto.bt", "com.autochips.bluetooth", "com.hzbhd.bt"
+    };
+
+    private static final String[] EQ_FALLBACKS = {
+        "com.ts.main.eq", "com.syu.eq", "com.xyauto.eq", "com.autochips.eq",
+        "com.hzbhd.eq", "com.android.musicfx"
+    };
+
+    private static final String[] CARPLAY_PACKAGES = {
+        PKG_ZLINK,
+        "com.dingwei.tlink", "com.thunk.tlink", "com.carlink.tlink",
+        "com.suding.speedplay", "com.carletter.car",
+        "cn.manstep.phonemirrorBox", "com.syu.carlink", "com.ts.carplay",
+        "com.baony.avm.carplay", "gb.xxy.hr",
+        "com.google.android.projection.gearhead"
+    };
+
+    private static final String[] CAMERA_PACKAGES = {
+        PKG_AVM, PKG_CARKIT_360,
+        "com.nwd.camera.app", "com.ts.backcar", "com.ts.main.cmmb",
+        "com.syu.camera360", "com.syu.av", "com.xyauto.backcar",
+        "com.autochips.backcar", "com.autochips.av", "com.hzbhd.camera",
+        "com.android.camera2", "com.android.camera"
+    };
+
+    private static final String[] VIDEO_PACKAGES = {
+        PKG_VIDEO, "com.ts.main.video", "com.syu.video", "com.xyauto.video",
+        "com.autochips.video", "org.videolan.vlc", "com.mxtech.videoplayer.ad"
+    };
+
+    private static final String[] AUX_PACKAGES = {
+        PKG_AUX, "com.nwd.auxin.rear", "com.ts.main.avin", "com.syu.av", "com.autochips.av"
+    };
+
+    private static final String[] NAV_PACKAGES = {
+        "com.google.android.apps.maps", "com.google.android.apps.mapslite",
+        "com.waze", "com.here.app.maps", "net.osmand", "com.sygic.aura"
+    };
+
+    private static final String[] SPOTIFY_PACKAGES = {
+        "com.spotify.music", "com.spotify.lite"
+    };
+
+    private static final String[] YOUTUBE_PACKAGES = {
+        "com.google.android.youtube", "com.teamsmart.videomanager.tv",
+        "app.revanced.android.youtube", "com.google.android.youtube.tv",
+        "com.google.android.apps.youtube.music"
+    };
 
     private static final String HOME_HORIZONTAL = ".home_horizontalActivity";
     private static final String ZLINK_MAIN = "com.zjinnova.android.zlink.features.main.MainActivity";
@@ -46,6 +114,7 @@ public final class ExternalApps {
     private static final String FACTORY_PASSWORD = "1617";
 
     public static boolean installed(Context c, String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
         try {
             c.getPackageManager().getPackageInfo(pkg, 0);
             return true;
@@ -54,16 +123,41 @@ public final class ExternalApps {
         }
     }
 
+    public static String firstInstalled(Context c, String... pkgs) {
+        for (String p : pkgs) {
+            if (installed(c, p)) return p;
+        }
+        return null;
+    }
+
+    public static boolean hasNwdRadioService(Context c) {
+        try {
+            return !c.getPackageManager().queryIntentServices(
+                new Intent(NwdConstants.ACTION_RADIO_SERVICE), 0).isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean hasNwdBtService(Context c) {
+        try {
+            return !c.getPackageManager().queryIntentServices(
+                new Intent(ACTION_BT_SERVICE), 0).isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public static boolean hasAux(Context c) {
-        return installed(c, PKG_AUX);
+        return firstInstalled(c, AUX_PACKAGES) != null;
     }
 
     public static boolean hasVideo(Context c) {
-        return installed(c, PKG_VIDEO);
+        return firstInstalled(c, VIDEO_PACKAGES) != null;
     }
 
     public static boolean hasZlink(Context c) {
-        return installed(c, PKG_ZLINK);
+        return firstInstalled(c, CARPLAY_PACKAGES) != null;
     }
 
     public static boolean hasAvm(Context c) {
@@ -74,21 +168,107 @@ public final class ExternalApps {
         return hasAvm(c) || installed(c, PKG_CARKIT_360);
     }
 
+    public static boolean hasCamera(Context c) {
+        return firstInstalled(c, CAMERA_PACKAGES) != null;
+    }
+
+    public static boolean hasSpotify(Context c) {
+        return firstInstalled(c, SPOTIFY_PACKAGES) != null;
+    }
+
+    public static boolean hasYoutube(Context c) {
+        return firstInstalled(c, YOUTUBE_PACKAGES) != null;
+    }
+
+    public static String resolveRadioPackage(Context c) {
+        if (hasNwdRadioService(c) && installed(c, Apps.RADIO)) return Apps.RADIO;
+        String nativeRadio = firstInstalled(c, RADIO_FALLBACKS);
+        if (nativeRadio != null) return nativeRadio;
+        return installed(c, Apps.RADIO) ? Apps.RADIO : null;
+    }
+
+    public static void openRadio(Context c) {
+        String pkg = resolveRadioPackage(c);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        Toast.makeText(c, c.getString(R.string.screen_app_missing, "Radio"), Toast.LENGTH_LONG).show();
+    }
+
+    public static String resolvePhonePackage(Context c) {
+        if (hasNwdBtService(c) && installed(c, Apps.PHONE)) return Apps.PHONE;
+        String nativePhone = firstInstalled(c, PHONE_FALLBACKS);
+        if (nativePhone != null) return nativePhone;
+        return installed(c, Apps.PHONE) ? Apps.PHONE : null;
+    }
+
+    public static void openPhone(Context c) {
+        String pkg = resolvePhonePackage(c);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        openBluetoothSettings(c);
+    }
+
+    public static String resolveBtMusicPackage(Context c) {
+        if (hasNwdBtService(c) && installed(c, Apps.BT_MUSIC)) return Apps.BT_MUSIC;
+        String nativeBt = firstInstalled(c, BT_MUSIC_FALLBACKS);
+        if (nativeBt != null) return nativeBt;
+        return installed(c, Apps.BT_MUSIC) ? Apps.BT_MUSIC : null;
+    }
+
+    public static void openBtMusic(Context c) {
+        String pkg = resolveBtMusicPackage(c);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        openBluetoothSettings(c);
+    }
+
+    public static void openEq(Context c) {
+        if (NwdSettings.isInstalled(c) && installed(c, Apps.EQ) && launchPackage(c, Apps.EQ)) return;
+        String nativeEq = firstInstalled(c, EQ_FALLBACKS);
+        if (nativeEq != null && launchPackage(c, nativeEq)) return;
+        try {
+            Intent fx = new Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL);
+            fx.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (fx.resolveActivity(c.getPackageManager()) != null) {
+                c.startActivity(fx);
+                return;
+            }
+        } catch (Exception ignored) {
+        }
+        if (installed(c, Apps.EQ) && launchPackage(c, Apps.EQ)) return;
+        openSoundSettings(c);
+    }
+
     public static void openAux(Context c) {
-        open(c, PKG_AUX, PKG_AUX + HOME_HORIZONTAL);
+        if (installed(c, PKG_AUX)) {
+            open(c, PKG_AUX, PKG_AUX + HOME_HORIZONTAL);
+            return;
+        }
+        String pkg = firstInstalled(c, AUX_PACKAGES);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        Toast.makeText(c, c.getString(R.string.adv_toast_app_missing, PKG_AUX), Toast.LENGTH_LONG).show();
     }
 
     public static void openVideo(Context c) {
-        open(c, PKG_VIDEO, PKG_VIDEO + HOME_HORIZONTAL);
+        if (installed(c, PKG_VIDEO)) {
+            open(c, PKG_VIDEO, PKG_VIDEO + HOME_HORIZONTAL);
+            return;
+        }
+        String pkg = firstInstalled(c, VIDEO_PACKAGES);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        Toast.makeText(c, c.getString(R.string.adv_toast_app_missing, PKG_VIDEO), Toast.LENGTH_LONG).show();
     }
 
     public static void openZlink(Context c) {
-        open(c, PKG_ZLINK, ZLINK_MAIN);
+        if (installed(c, PKG_ZLINK)) {
+            open(c, PKG_ZLINK, ZLINK_MAIN);
+            return;
+        }
+        String pkg = firstInstalled(c, CARPLAY_PACKAGES);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        Toast.makeText(c, c.getString(R.string.screen_app_missing, "CarPlay / Android Auto"), Toast.LENGTH_LONG).show();
     }
 
     /**
-     * 360 camera: with the ivicar AVM, requests it via broadcast (opens on the last view). If the
-     * current screen stays in front, the AVM process wasn't alive: opens via the launcher Activity.
+     * 360 / reverse camera: with the ivicar AVM, requests it via broadcast (opens on the last view).
+     * Otherwise opens the installed 360, reverse or AV camera app on this head unit.
      */
     public static void open360(Activity from) {
         if (hasAvm(from)) {
@@ -101,7 +281,75 @@ public final class ExternalApps {
             }, AVM_FALLBACK_MS);
             return;
         }
-        open(from, PKG_CARKIT_360, PKG_CARKIT_360 + HOME_HORIZONTAL);
+        if (installed(from, PKG_CARKIT_360)) {
+            open(from, PKG_CARKIT_360, PKG_CARKIT_360 + HOME_HORIZONTAL);
+            return;
+        }
+        openCamera(from);
+    }
+
+    public static void openCamera(Context c) {
+        if (c instanceof Activity && has360(c)) {
+            open360((Activity) c);
+            return;
+        }
+        String pkg = firstInstalled(c, CAMERA_PACKAGES);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        Toast.makeText(c, c.getString(R.string.screen_app_missing, "Camera"), Toast.LENGTH_LONG).show();
+    }
+
+    public static String resolveNavigationPackage(Context c) {
+        String chosen = LauncherConfig.navPackage(c);
+        if (installed(c, chosen)) return chosen;
+        String sys = NwdSettings.getString(c, "navigation_packagename");
+        if (installed(c, sys)) return sys.trim();
+        return firstInstalled(c, NAV_PACKAGES);
+    }
+
+    public static void openNavigation(Context c) {
+        String pkg = resolveNavigationPackage(c);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        try {
+            Intent geo = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0"));
+            geo.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (geo.resolveActivity(c.getPackageManager()) != null) {
+                c.startActivity(geo);
+                return;
+            }
+        } catch (Exception ignored) {
+        }
+        if (openUrl(c, "https://maps.google.com")) return;
+        Toast.makeText(c, c.getString(R.string.screen_app_missing, "Google Maps"), Toast.LENGTH_LONG).show();
+    }
+
+    public static void openSpotify(Context c) {
+        String pkg = firstInstalled(c, SPOTIFY_PACKAGES);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        if (openUrl(c, "https://open.spotify.com")) return;
+        Toast.makeText(c, c.getString(R.string.screen_app_missing, "Spotify"), Toast.LENGTH_LONG).show();
+    }
+
+    public static void openYoutube(Context c) {
+        String pkg = firstInstalled(c, YOUTUBE_PACKAGES);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        if (openUrl(c, "https://m.youtube.com")) return;
+        Toast.makeText(c, c.getString(R.string.screen_app_missing, "YouTube"), Toast.LENGTH_LONG).show();
+    }
+
+    public static void openWifiSettings(Context c) {
+        if (!openSystemAction(c, Settings.ACTION_WIFI_SETTINGS)) openAndroidSettings(c);
+    }
+
+    public static void openBluetoothSettings(Context c) {
+        if (!openSystemAction(c, Settings.ACTION_BLUETOOTH_SETTINGS)) openAndroidSettings(c);
+    }
+
+    public static void openDisplaySettings(Context c) {
+        if (!openSystemAction(c, Settings.ACTION_DISPLAY_SETTINGS)) openAndroidSettings(c);
+    }
+
+    public static void openSoundSettings(Context c) {
+        if (!openSystemAction(c, Settings.ACTION_SOUND_SETTINGS)) openAndroidSettings(c);
     }
 
     public static void open360Settings(Context c) {
@@ -137,7 +385,44 @@ public final class ExternalApps {
     }
 
     public static void openAndroidSettings(Context c) {
+        if (openSystemAction(c, Settings.ACTION_SETTINGS)) return;
         open(c, "com.android.settings", "com.android.settings.Settings");
+    }
+
+    public static boolean launchPackage(Context c, String pkg) {
+        if (pkg == null) return false;
+        try {
+            Intent launch = c.getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch == null) return false;
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(launch);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static boolean openSystemAction(Context c, String action) {
+        try {
+            Intent i = new Intent(action);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static boolean openUrl(Context c, String url) {
+        try {
+            Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (web.resolveActivity(c.getPackageManager()) == null) return false;
+            c.startActivity(web);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** Opens the Activity; if it isn't exported or doesn't exist, falls back to the package's launcher Activity. */

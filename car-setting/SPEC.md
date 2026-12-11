@@ -17,7 +17,7 @@ Leia antes o [`AGENTS.md`](../AGENTS.md) e o [`common/SPEC.md`](../common/SPEC.m
 
 | Activity | Conteúdo |
 |---|---|
-| `SettingsActivity` | painéis numa coluna lateral: Principais (idioma, dia/noite, voltímetro, apagar a tela), Customizar (tema, fonte, atalhos para as duas telas abaixo), Assistências (câmera de ré, navegação), Sistema (launcher padrão, barra da NWD, bipe, volume ao ligar, brilho, "Sobre"), Áudio (escondido), Avançado (só modo desenvolvedor, com senha) |
+| `SettingsActivity` | painéis numa coluna lateral: Principais (conexões Wi-Fi/Bluetooth/CarPlay-Auto, idioma, dia/noite, voltímetro, volume na tela, menu da borda, apagar a tela), Customizar (modo escuro, tema, fonte, atalhos para as duas telas abaixo), Assistências (app de navegação/Maps, abertura rápida, câmera de ré), Sistema (brilho, tela/som do Android, bipe, volume inicial, launcher padrão, barra da NWD, ajustes do Android, "Sobre"), Áudio (escondido), Avançado (só modo desenvolvedor, com senha) |
 | `HomeSettingsActivity` | mapa da tela inicial (`HomeMapView`): tocar no módulo e depois na área; escolher a imagem da pasta `K4811/` |
 | `DockSettingsActivity` | ícones do dock (até 5) e nome do Z-Link |
 | `AdvancedActivity` | região do rádio, freio de mão, ligar com qualquer tecla, props de áudio/microfone, menus da NWD, câmera 360 |

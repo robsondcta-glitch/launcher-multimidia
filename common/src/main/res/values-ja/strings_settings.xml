@@ -188,4 +188,22 @@
     <string name="settings_help_dock_item">When on, the icon appears in the dock for quick access. When off, the app stays available in the Apps drawer. At most %1$d of these optional icons can be on at once.</string>
     <string name="settings_help_zlink_name">Only changes the name and icon shown in the dock. The app behind it is the same (iPhone or Android connection). Pick the name you and passengers recognize most easily.</string>
     <string name="settings_help_dock_reset">Restores the five default dock icons: Radio, Music, Bluetooth Music, Phone and Equalizer. Home and Apps stay fixed. Does not change theme, font or the home screen.</string>
+    <string name="settings_connections_section">接続とショートカット</string>
+    <string name="settings_wifi">Wi-Fi とインターネット</string>
+    <string name="settings_wifi_hint">ワイヤレスネットワークやテザリングに接続</string>
+    <string name="settings_bluetooth">Bluetooth</string>
+    <string name="settings_bluetooth_hint">スマートフォンやオーディオ機器のペアリング</string>
+    <string name="settings_carplay_auto">CarPlay / Android Auto</string>
+    <string name="settings_carplay_auto_hint">スマートフォン連携アプリを開く</string>
+    <string name="settings_sound_section">サウンド</string>
+    <string name="settings_android_sound">サウンドとイコライザー</string>
+    <string name="settings_android_sound_hint">システム音量、イコライザー、オーディオ効果</string>
+    <string name="settings_android_display">Android 画面設定</string>
+    <string name="settings_android_display_hint">画面の明るさとシステムの表示設定</string>
+    <string name="settings_android_all">Android 設定</string>
+    <string name="settings_android_all_hint">アプリ、ストレージ、アカウント、日付と時刻</string>
+    <string name="settings_open_camera">カメラを開く</string>
+    <string name="settings_open_camera_hint">バックカメラまたは 360 カメラを表示</string>
+    <string name="settings_open_nav">ナビを開く</string>
+    <string name="settings_open_nav_hint">選択した地図アプリ（Google マップなど）を起動</string>
 </resources>

@@ -53,6 +53,7 @@ public final class LauncherConfig {
     /** Antigo liga/desliga do menu da borda; só lido quando ainda não há {@link #KEY_EDGE_MENU_SIDE}. */
     private static final String KEY_EDGE_MENU = "edge_menu";
     private static final String KEY_EDGE_MENU_SIDE = "edge_menu_side";
+    private static final String KEY_NAV_PACKAGE = "nav_package";
 
     /** Launcher original da NWD (valor de fábrica de persist.nwd.launcher.default). */
     public static final String ORIGINAL_LAUNCHER = "com.android.launcher";
@@ -326,6 +327,16 @@ public final class LauncherConfig {
 
     public static boolean setHomeImage(Context c, String path) {
         return put(KEY_HOME_IMAGE, path);
+    }
+
+    /** Pacote do app de navegação escolhido (Google Maps, Waze…); null se ainda não escolhido. */
+    public static String navPackage(Context c) {
+        String pkg = string(KEY_NAV_PACKAGE, null);
+        return pkg == null || pkg.trim().isEmpty() ? null : pkg.trim();
+    }
+
+    public static boolean setNavPackage(Context c, String pkg) {
+        return put(KEY_NAV_PACKAGE, pkg == null || pkg.trim().isEmpty() ? null : pkg.trim());
     }
 
     /**

@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Settings.System (chaves da NWD) e pedido de alterar props ("nwd_system_prop"), como o
          launcher padrão. Com targetSdk < 23 é concedida na instalação. -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />

@@ -10,6 +10,7 @@ import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.media.AudioManager;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -27,6 +28,7 @@ import android.widget.TextView;
 
 import com.k4811.common.config.LauncherConfig;
 import com.k4811.common.system.McuKeys;
+import com.k4811.common.system.NwdSettings;
 import com.k4811.common.ui.IconView;
 import com.k4811.common.ui.Ui;
 import com.k4811.launcher.R;
@@ -83,6 +85,7 @@ public class EdgeMenuService extends Service {
     private View menu;
     private boolean menuShown;
     private Runnable repeat;
+    private String appliedLook = "";
 
     public static void start(Context c) {
         try {
@@ -123,12 +126,24 @@ public class EdgeMenuService extends Service {
 
     /** Zone on the chosen edge; moved when the edge changes, removed when the menu is off. */
     private void applyConfig() {
+        String look = lookKey();
+        if (!look.equals(appliedLook)) {
+            appliedLook = look;
+            Ui.applyLanguage(this);
+            Ui.applyThemeColors(this);
+            if (strip != null) strip.invalidate();
+        }
         int next = LauncherConfig.edgeMenuSide(this);
         if (next == side && (strip != null || side == LauncherConfig.EDGE_MENU_OFF)) return;
         removeMenu();
         removeStrip();
         side = next;
         if (side != LauncherConfig.EDGE_MENU_OFF) addStrip();
+    }
+
+    private String lookKey() {
+        return LauncherConfig.language(this) + "|" + LauncherConfig.theme(this)
+            + "|" + LauncherConfig.darkMode(this) + "|" + LauncherConfig.font(this);
     }
 
     private boolean vertical() {
@@ -240,6 +255,7 @@ public class EdgeMenuService extends Service {
             keepOpen();
             return;
         }
+        Ui.applyLanguage(this);
         Ui.applyThemeColors(this);
         View bar = buildBar();
         // A touch outside the bar closes it (ACTION_OUTSIDE).
@@ -342,14 +358,29 @@ public class EdgeMenuService extends Service {
         bar.addView(button(IconView.Icon.CHEVRON_LEFT, getString(R.string.overlay_back), false,
             () -> McuKeys.press(this, McuKeys.BACK)));
         bar.addView(divider());
-        View down = button(IconView.Icon.MINUS, "Vol−", true, () -> McuKeys.press(this, McuKeys.VOL_DOWN));
-        View up = button(IconView.Icon.PLUS, "Vol+", true, () -> McuKeys.press(this, McuKeys.VOL_UP));
+        View down = button(IconView.Icon.MINUS, "Vol−", true, () -> stepVolume(-1));
+        View up = button(IconView.Icon.PLUS, "Vol+", true, () -> stepVolume(1));
         // Lying down: − then + (left to right). Standing up: + on top.
         bar.addView(vertical() ? up : down);
         bar.addView(vertical() ? down : up);
         bar.addView(divider());
         bar.addView(button(IconView.Icon.HOME, getString(R.string.overlay_home), false, this::goHome));
         return bar;
+    }
+
+    private void stepVolume(int dir) {
+        if (NwdSettings.isInstalled(this)) {
+            McuKeys.press(this, dir > 0 ? McuKeys.VOL_UP : McuKeys.VOL_DOWN);
+            return;
+        }
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am != null) {
+            try {
+                am.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+                    dir > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private void goHome() {

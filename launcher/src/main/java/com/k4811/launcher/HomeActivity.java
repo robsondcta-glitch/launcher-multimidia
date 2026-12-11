@@ -7,10 +7,15 @@ package com.k4811.launcher;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothProfile;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.net.wifi.WifiManager;
 import android.util.Log;
 import android.content.res.Configuration;
 import android.database.ContentObserver;
@@ -44,6 +49,7 @@ import com.k4811.common.radio.Band;
 import com.k4811.common.radio.RadioClient;
 import com.k4811.common.radio.RadioState;
 import com.k4811.common.radio.StationArt;
+import com.k4811.common.system.ExternalApps;
 import com.k4811.common.system.NwdSettings;
 import com.k4811.common.system.SystemProps;
 import com.k4811.common.ui.IconView;
@@ -81,6 +87,8 @@ public class HomeActivity extends Activity {
         "com.bt.ACTION_BT_HFP_ESTABLISHED", "com.bt.ACTION_BT_HFP_RELEASE",
         "com.bt.ACTION_BT_CONNECTION_CHANGE", "com.bt.ACTION_A2DP_ESTABLISHED",
         "com.bt.ACTION_A2DP_RELEASE",
+        BluetoothAdapter.ACTION_STATE_CHANGED,
+        BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED,
     };
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -147,6 +155,7 @@ public class HomeActivity extends Activity {
     private TextView voltageText;
     private View sourceBadge;
     private IconView dayNight;
+    private IconView wifiButton;
     private TextView sourceBadgeText;
     private final ExecutorService artLoader = Executors.newSingleThreadExecutor();
     /** Image module: picture version (path, date and size) and slot on screen, to reload only on change. */
@@ -233,6 +242,13 @@ public class HomeActivity extends Activity {
             // Connection changed: ask the Bluetooth service for the state and the device name.
             handler.removeCallbacks(btQuery);
             handler.postDelayed(btQuery, 300);
+        }
+    };
+
+    private final BroadcastReceiver wifiReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            renderWifi();
         }
     };
 
@@ -324,6 +340,10 @@ public class HomeActivity extends Activity {
         IntentFilter btFilter = new IntentFilter();
         for (String a : BT_ACTIONS) btFilter.addAction(a);
         registerReceiver(btReceiver, btFilter);
+        IntentFilter wifiFilter = new IntentFilter();
+        wifiFilter.addAction(WifiManager.WIFI_STATE_CHANGED_ACTION);
+        wifiFilter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
+        registerReceiver(wifiReceiver, wifiFilter);
         registerReceiver(voltageReceiver, new IntentFilter(ACTION_VOLTAGE));
 
         getContentResolver().registerContentObserver(
@@ -357,6 +377,8 @@ public class HomeActivity extends Activity {
 
         icon(R.id.settings_button, IconView.Icon.SETTINGS, IconView.Style.NONE)
             .setOnClickListener(v -> openApp(Apps.SETTINGS));
+        wifiButton = icon(R.id.wifi_button, IconView.Icon.WIFI, IconView.Style.NONE);
+        wifiButton.setOnClickListener(v -> ExternalApps.openWifiSettings(this));
         icon(R.id.screen_off_button, IconView.Icon.SCREEN_OFF, IconView.Style.NONE)
             .setOnClickListener(v -> setScreenOn(false));
         screenOffOverlay = findViewById(R.id.screen_off_overlay);
@@ -448,6 +470,7 @@ public class HomeActivity extends Activity {
         renderVolume();
         renderFan();
         renderBt();
+        renderWifi();
     }
 
     @Override
@@ -466,6 +489,7 @@ public class HomeActivity extends Activity {
         if (mute != null) mute.refresh();
         readFan();
         queryBt();
+        renderWifi();
         applyPrefs();
     }
 
@@ -504,6 +528,10 @@ public class HomeActivity extends Activity {
         gps.setListener(null);
         try {
             unregisterReceiver(btReceiver);
+        } catch (Exception ignored) {
+        }
+        try {
+            unregisterReceiver(wifiReceiver);
         } catch (Exception ignored) {
         }
         try {
@@ -604,12 +632,14 @@ public class HomeActivity extends Activity {
             muted ? R.string.home_unmute_volume : R.string.home_mute_volume, volumeValue));
     }
 
-    /** Top bar, next to the voltmeter: what is playing right now (Radio, MP3 or BT). */
+    /** Top bar, next to the voltmeter: what is playing right now (Radio, MP3, Spotify or BT). */
     private void renderSourceBadge(HomeSession.Snapshot s) {
         String label = null;
         if (s.source == SOURCE_RADIO) label = getString(R.string.home_radio);
-        else if (s.kind == HomeSession.Kind.USB && s.playing) label = "MP3";
-        else if (s.kind == HomeSession.Kind.BT && s.btPlaying) label = "BT";
+        else if (s.kind == HomeSession.Kind.USB && s.playing) {
+            label = s.spotifyActive ? "Spotify"
+                : s.externalMedia ? getString(R.string.home_now_playing_media) : "MP3";
+        } else if (s.kind == HomeSession.Kind.BT && s.btPlaying) label = "BT";
         if (label != null) sourceBadgeText.setText(label);
         show(sourceBadge, label != null);
     }
@@ -642,9 +672,11 @@ public class HomeActivity extends Activity {
                 break;
             }
             case USB:
-                npLabel.setText(R.string.home_now_playing_mp3);
+                if (s.spotifyActive) npLabel.setText(R.string.home_dock_spotify);
+                else if (s.externalMedia) npLabel.setText(R.string.home_now_playing_media);
+                else npLabel.setText(R.string.home_now_playing_mp3);
                 npLine1.setText(s.title.isEmpty() ? getString(R.string.home_music) : s.title);
-                sub = s.artist.isEmpty() ? "USB / SD" : s.artist;
+                sub = !s.artist.isEmpty() ? s.artist : (s.externalMedia ? s.album : "USB / SD");
                 progress = s.durationMs > 0 ? Math.min(1f, s.positionMs / (float) s.durationMs) : 0f;
                 setPlay(s.playing);
                 break;
@@ -684,7 +716,8 @@ public class HomeActivity extends Activity {
      */
     private void renderArt(HomeSession.Snapshot s) {
         IconView.Icon icon = s.kind == HomeSession.Kind.RADIO ? IconView.Icon.RADIO
-            : s.kind == HomeSession.Kind.BT ? IconView.Icon.BLUETOOTH : IconView.Icon.MUSIC;
+            : s.kind == HomeSession.Kind.BT ? IconView.Icon.BLUETOOTH
+            : s.spotifyActive ? IconView.Icon.SPOTIFY : IconView.Icon.MUSIC;
         npArtIcon.set(icon, IconView.Style.NONE);
         npArtIcon.color(Ui.TEXT_DIM);
 
@@ -876,12 +909,26 @@ public class HomeActivity extends Activity {
     }
 
     private void queryBt() {
-        if (bt == null) return;
-        bt.queryPhoneInfo((hfp, powered, localName, pin, remoteName, autoFeatures, callState) -> {
-            btHfp = hfp;
-            btDevice = remoteName == null ? "" : remoteName;
-            renderBt();
-        });
+        if (ExternalApps.hasNwdBtService(this)) {
+            if (bt == null) return;
+            bt.queryPhoneInfo((hfp, powered, localName, pin, remoteName, autoFeatures, callState) -> {
+                btHfp = hfp;
+                btDevice = remoteName == null ? "" : remoteName;
+                renderBt();
+            });
+            return;
+        }
+        boolean connected = false;
+        try {
+            BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+            if (adapter != null && adapter.isEnabled()) {
+                connected = adapter.getProfileConnectionState(BluetoothProfile.HEADSET) == BluetoothProfile.STATE_CONNECTED
+                    || adapter.getProfileConnectionState(BluetoothProfile.A2DP) == BluetoothProfile.STATE_CONNECTED;
+            }
+        } catch (Exception ignored) {
+        }
+        btHfp = connected;
+        renderBt();
     }
 
     /** Connected = phone (HFP) or audio (A2DP) linked to the phone. */
@@ -922,6 +969,24 @@ public class HomeActivity extends Activity {
         handler.removeCallbacks(autoScreenOff);
         int seconds = LauncherConfig.screenOffAfter(this);
         if (seconds > 0) handler.postDelayed(autoScreenOff, seconds * 1000L);
+    }
+
+    private void renderWifi() {
+        if (wifiButton == null) return;
+        boolean enabled = false;
+        boolean connected = false;
+        try {
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            enabled = wm != null && wm.isWifiEnabled();
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                NetworkInfo info = cm.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
+                connected = info != null && info.isConnected();
+            }
+        } catch (Exception ignored) {
+        }
+        wifiButton.set(enabled ? IconView.Icon.WIFI : IconView.Icon.WIFI_OFF, IconView.Style.NONE);
+        wifiButton.color(connected ? Ui.TEXT : enabled ? Ui.TEXT_MUTED : Ui.TEXT_DIM);
     }
 
     /** Sun by day, moon with the headlights on (Settings › Main can hide it). */
@@ -965,7 +1030,8 @@ public class HomeActivity extends Activity {
                 openDock(DockView.Item.RADIO);
                 break;
             case USB:
-                openDock(DockView.Item.MUSIC);
+                if (snap.spotifyActive) ExternalApps.openSpotify(this);
+                else openDock(DockView.Item.MUSIC);
                 break;
             case BT:
                 openDock(DockView.Item.BT_MUSIC);
@@ -976,10 +1042,14 @@ public class HomeActivity extends Activity {
     }
 
     /** Previous/next memory. If the radio isn't the source, turns it on first — the tap is what turns it on. */
-    private void tuneRadio(boolean next) {
+    private void tuneRadio(final boolean next) {
         if (snap == null || snap.source != SOURCE_RADIO) {
-            PlayerHandoff.switchToRadio(this, radio::activateSource);
+            PlayerHandoff.switchToRadio(this, () -> {
+                radio.activateSource();
+                radio.presetStep(next);
+            });
             session.assumeSource(SOURCE_RADIO);
+            return;
         }
         radio.presetStep(next);
     }
@@ -1077,6 +1147,7 @@ public class HomeActivity extends Activity {
      */
     private void checkDefaultLauncher() {
         if (isFinishing()) return;
+        if (!NwdSettings.isInstalled(this)) return;
         // Without launcher.json yet we don't know what the user answered before: ask after the rebuild.
         if (waitingForConfig) return;
         if (!LauncherConfig.askDefaultLauncher(this)) return; // the user chose the stock launcher

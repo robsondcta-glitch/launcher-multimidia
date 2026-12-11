@@ -188,4 +188,22 @@
     <string name="settings_help_dock_item">When on, the icon appears in the dock for quick access. When off, the app stays available in the Apps drawer. At most %1$d of these optional icons can be on at once.</string>
     <string name="settings_help_zlink_name">Only changes the name and icon shown in the dock. The app behind it is the same (iPhone or Android connection). Pick the name you and passengers recognize most easily.</string>
     <string name="settings_help_dock_reset">Restores the five default dock icons: Radio, Music, Bluetooth Music, Phone and Equalizer. Home and Apps stay fixed. Does not change theme, font or the home screen.</string>
+    <string name="settings_connections_section">连接与快捷方式</string>
+    <string name="settings_wifi">Wi-Fi 与网络</string>
+    <string name="settings_wifi_hint">连接无线网络或手机热点</string>
+    <string name="settings_bluetooth">蓝牙</string>
+    <string name="settings_bluetooth_hint">配对手机和音频设备</string>
+    <string name="settings_carplay_auto">CarPlay / Android Auto</string>
+    <string name="settings_carplay_auto_hint">打开手机互联投影应用</string>
+    <string name="settings_sound_section">声音</string>
+    <string name="settings_android_sound">声音与均衡器</string>
+    <string name="settings_android_sound_hint">系统音量、均衡器与音效设置</string>
+    <string name="settings_android_display">Android 显示设置</string>
+    <string name="settings_android_display_hint">屏幕亮度与系统显示选项</string>
+    <string name="settings_android_all">Android 系统设置</string>
+    <string name="settings_android_all_hint">应用管理、存储、账号、日期和时间</string>
+    <string name="settings_open_camera">打开摄像头</string>
+    <string name="settings_open_camera_hint">查看倒车影像或 360 全景画面</string>
+    <string name="settings_open_nav">打开导航</string>
+    <string name="settings_open_nav_hint">启动所选导航应用（Google 地图、Waze 等）</string>
 </resources>

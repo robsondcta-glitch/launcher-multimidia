@@ -126,4 +126,12 @@
     <!-- Menu da borda de baixo (EdgeMenuService) -->
     <string name="overlay_back">Back</string>
     <string name="overlay_home">Home</string>
+    <string name="home_wifi">Wi-Fi</string>
+    <string name="home_now_playing_media">MEDIA</string>
+    <string name="home_dock_maps">MAPS</string>
+    <string name="home_dock_maps_title">Google Maps / Navigation</string>
+    <string name="home_dock_spotify">SPOTIFY</string>
+    <string name="home_dock_spotify_title">Spotify</string>
+    <string name="home_dock_youtube">YOUTUBE</string>
+    <string name="home_dock_youtube_title">YouTube</string>
 </resources>

@@ -18,7 +18,7 @@ Tudo que mais de um app usa: dock e navegação entre apps, tema/fonte/idioma/de
 | `radio` | `RadioClient`, `RadioState`, `PresetStore`, `StationArt`, `Band`, `BandRange`, `Preset` | cliente do serviço de rádio da NWD; favoritas em `K4811/radio/radio.config.json`; arte das estações |
 | `music` | `MusicRemote`, `AlbumArt` | contrato MP3 ↔ launcher; capa da faixa |
 | `eq` | `EqModel`, `SettingClient` | modelo do EQ e cliente do SettingService (usados por eq, car-setting, AudioGains) |
-| `system` | `ExternalApps`, `SystemProps`, `NwdConstants`, `NwdSettings`, `CrashLog`, `BottomBar`, `DevMode`, `McuKeys` | apps da central (AUX, 360, vídeo, Z-Link); props; constantes da NWD; SettingService; registro de crash; barra flutuante; modo desenvolvedor; teclas falsas da MCU (Voltar, Início, Vol±) |
+| `system` | `ExternalApps`, `SystemProps`, `NwdConstants`, `NwdSettings`, `CrashLog`, `BottomBar`, `DevMode`, `McuKeys` | apps da central e multimídia com fallback híbrido NWD + Android padrão (rádio, BT, câmera/360, Z-Link/CarPlay/Android Auto, Maps, Spotify, YouTube, Wi-Fi); props; constantes da NWD; SettingService; registro de crash; barra flutuante; modo desenvolvedor; teclas falsas da MCU |
 | `bt` | `BtClient` | serviço de Bluetooth da NWD |
 | `com.bt`, `com.nwd.radio.service.data` | Parcelables | precisam ter o mesmo nome e formato do original (keep no R8) |
 
@@ -42,7 +42,10 @@ Declara `READ_EXTERNAL_STORAGE` e o receiver `com.k4811.common.system.BottomBar$
 | `hide_bottom_bar` | bool | false | esconder a barra da NWD |
 | `home_layout` | string | `now_playing:left,clock:center_top,volume:center_bottom,fan:right_top,bluetooth:right_middle` | `módulo:área` separados por vírgula; ids de `HomeGrid.Module/Slot` |
 | `home_image` | string | — | caminho da imagem do módulo Imagem |
+| `nav_package` | string | — | pacote do app de navegação escolhido (Google Maps, Waze…) |
 | `show_voltmeter`, `show_day_night` | bool | true | barra superior da tela inicial |
+| `show_volume_overlay` | bool | true | barra flutuante de volume do launcher |
+| `edge_menu_side` | int | 1 | menu da borda (0 desligado, 1 embaixo, 2 esquerda, 3 direita) |
 | `screen_off_after` | int (s) | 0 | 0, 5, 10 ou 30 |
 | `ask_default_launcher` | bool | true | perguntar na abertura do launcher |
 
@@ -52,7 +55,7 @@ Para criar uma configuração nova: chave + getter/setter em `LauncherConfig`, t
 
 ## Dock (`DockView.Item`)
 
-`HOME`, `RADIO`, `MUSIC`, `BT_MUSIC`, `PHONE`, `EQ`, `AUX`, `CAMERA_360`, `VIDEO`, `ZLINK`, `APPS`. Início e Apps são fixos. Cada item tem `pkg` (o app que abre); `isAvailable` esconde itens cujo app/hardware não existe. `DockNavigator.navigate`: na tela inicial abre na hora; dentro dos apps, RADIO/MUSIC/PHONE/BT_MUSIC/EQ passam por um `Splash` de 1 s. O app atual faz `finish()` ao trocar, menos o launcher.
+`HOME`, `RADIO`, `MUSIC`, `BT_MUSIC`, `PHONE`, `EQ`, `AUX`, `CAMERA_360`, `VIDEO`, `ZLINK`, `MAPS`, `SPOTIFY`, `YOUTUBE`, `APPS`. Início e Apps são fixos. Os itens usam os apps da suíte/NWD quando os serviços da central estão presentes e fazem fallback automático para apps nativos da multimídia ou ações do Android (rádio nativo, Bluetooth, câmera de ré/360, CarPlay/Android Auto como Z-Link/T-Link/SpeedPlay/AutoKit/Headunit Reloaded, Google Maps/Waze, Spotify e YouTube). `DockNavigator.navigate`: na tela inicial abre na hora; dentro dos apps, RADIO/MUSIC/PHONE/BT_MUSIC/EQ passam por um `Splash` de 1 s. O app atual faz `finish()` ao trocar, menos o launcher.
 
 ## Regras
 

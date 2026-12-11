@@ -42,6 +42,9 @@ public class DockView extends LinearLayout {
         VIDEO("video", R.string.home_dock_video, R.string.home_dock_video_title, IconView.Icon.VIDEO, true, ExternalApps.PKG_VIDEO),
         /** Z-Link (CarPlay / Android Auto); its dock label is chosen in Settings (see LauncherConfig.ZLINK_NAMES). */
         ZLINK("zlink", R.string.home_dock_zlink, R.string.home_dock_zlink_title, IconView.Icon.PHONE_LINK, true, null),
+        MAPS("maps", R.string.home_dock_maps, R.string.home_dock_maps_title, IconView.Icon.NAVIGATION, true, null),
+        SPOTIFY("spotify", R.string.home_dock_spotify, R.string.home_dock_spotify_title, IconView.Icon.SPOTIFY, true, null),
+        YOUTUBE("youtube", R.string.home_dock_youtube, R.string.home_dock_youtube_title, IconView.Icon.YOUTUBE, true, null),
         APPS("apps", R.string.home_dock_apps, R.string.home_dock_apps_title, IconView.Icon.APPS, false, null);
 
         /** Id gravado em launcher.json (dock_toggles). */
@@ -94,9 +97,10 @@ public class DockView extends LinearLayout {
             return c.getString(titleRes);
         }
 
-        /** Item that opens a head-unit app instead of one of our screens. */
+        /** Item that opens a head-unit or third-party app instead of one of our screens. */
         public boolean isExternal() {
-            return this == AUX || this == CAMERA_360 || this == VIDEO || this == ZLINK;
+            return this == AUX || this == CAMERA_360 || this == VIDEO || this == ZLINK
+                || this == MAPS || this == SPOTIFY || this == YOUTUBE;
         }
 
         /** false if the item's app or hardware doesn't exist on this head unit (hidden from dock and Settings). */
@@ -105,11 +109,20 @@ public class DockView extends LinearLayout {
                 case AUX:
                     return ExternalApps.hasAux(c);
                 case CAMERA_360:
-                    return ExternalApps.has360(c);
+                    return ExternalApps.hasCamera(c);
                 case VIDEO:
                     return ExternalApps.hasVideo(c);
                 case ZLINK:
-                    return ExternalApps.hasZlink(c);
+                case MAPS:
+                case SPOTIFY:
+                case YOUTUBE:
+                    return true;
+                case RADIO:
+                    return ExternalApps.resolveRadioPackage(c) != null;
+                case PHONE:
+                case BT_MUSIC:
+                case EQ:
+                    return true;
                 default:
                     // App da suíte: some do dock se não estiver instalado (o próprio app sempre aparece).
                     if (pkg == null || pkg.equals(c.getPackageName())) return true;

@@ -92,15 +92,83 @@ public final class DockNavigator {
         switch (target) {
             case AUX:
                 ExternalApps.openAux(from);
+                finishNonLauncher(from);
                 return;
             case VIDEO:
                 ExternalApps.openVideo(from);
+                finishNonLauncher(from);
                 return;
             case ZLINK:
                 ExternalApps.openZlink(from);
+                finishNonLauncher(from);
                 return;
             case CAMERA_360:
                 ExternalApps.open360(from);
+                return;
+            case MAPS:
+                ExternalApps.openNavigation(from);
+                finishNonLauncher(from);
+                return;
+            case SPOTIFY:
+                ExternalApps.openSpotify(from);
+                finishNonLauncher(from);
+                return;
+            case YOUTUBE:
+                ExternalApps.openYoutube(from);
+                finishNonLauncher(from);
+                return;
+            case RADIO: {
+                String radioPkg = ExternalApps.resolveRadioPackage(from);
+                if (radioPkg != null) {
+                    Intent launch = from.getPackageManager().getLaunchIntentForPackage(radioPkg);
+                    if (launch != null) {
+                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        switchTo(from, launch, R.anim.screen_swap_in, R.anim.screen_swap_out);
+                        return;
+                    }
+                }
+                ExternalApps.openRadio(from);
+                return;
+            }
+            case PHONE: {
+                String phonePkg = ExternalApps.resolvePhonePackage(from);
+                if (phonePkg != null) {
+                    Intent launch = from.getPackageManager().getLaunchIntentForPackage(phonePkg);
+                    if (launch != null) {
+                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        switchTo(from, launch, R.anim.screen_swap_in, R.anim.screen_swap_out);
+                        return;
+                    }
+                }
+                ExternalApps.openPhone(from);
+                finishNonLauncher(from);
+                return;
+            }
+            case BT_MUSIC: {
+                String btPkg = ExternalApps.resolveBtMusicPackage(from);
+                if (btPkg != null) {
+                    Intent launch = from.getPackageManager().getLaunchIntentForPackage(btPkg);
+                    if (launch != null) {
+                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        switchTo(from, launch, R.anim.screen_swap_in, R.anim.screen_swap_out);
+                        return;
+                    }
+                }
+                ExternalApps.openBtMusic(from);
+                finishNonLauncher(from);
+                return;
+            }
+            case EQ:
+                if (com.k4811.common.system.NwdSettings.isInstalled(from) && target.pkg != null) {
+                    Intent eq = from.getPackageManager().getLaunchIntentForPackage(target.pkg);
+                    if (eq != null) {
+                        eq.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        switchTo(from, eq, R.anim.screen_swap_in, R.anim.screen_swap_out);
+                        return;
+                    }
+                }
+                ExternalApps.openEq(from);
+                finishNonLauncher(from);
                 return;
             case HOME:
                 if (Apps.LAUNCHER.equals(from.getPackageName())) return; // já é a tela inicial
@@ -149,5 +217,12 @@ public final class DockNavigator {
         }
         from.finish();
         from.overridePendingTransition(enter, exit);
+    }
+
+    private static void finishNonLauncher(Activity from) {
+        if (!Apps.LAUNCHER.equals(from.getPackageName())) {
+            from.finish();
+            from.overridePendingTransition(R.anim.screen_swap_in, R.anim.screen_swap_out);
+        }
     }
 }

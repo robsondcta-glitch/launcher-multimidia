@@ -188,4 +188,22 @@
     <string name="settings_help_hide_bottom_bar">The factory unit often shows a floating bar with Home, Back and volume. With this on, that bar hides while you use these apps — and comes back in apps outside the suite. If you miss Back or volume, use the edge menu or turn this off.</string>
     <string name="settings_help_audio_sources">Each sound source has its own volume: radio, Bluetooth, media, navigation and AUX. Drag the control and lift your finger to save. The change applies right away for that source.</string>
     <string name="settings_help_music_max">Ceiling for Android music apps (such as the MP3 player). Lower values avoid sudden loud spikes; higher ones let you go louder. It does not replace the unit\'s overall volume.</string>
+    <string name="settings_connections_section">Connections &amp; Shortcuts</string>
+    <string name="settings_wifi">Wi-Fi &amp; Internet</string>
+    <string name="settings_wifi_hint">Connect to wireless networks or phone hotspot</string>
+    <string name="settings_bluetooth">Bluetooth</string>
+    <string name="settings_bluetooth_hint">Pair phones and audio devices</string>
+    <string name="settings_carplay_auto">CarPlay / Android Auto</string>
+    <string name="settings_carplay_auto_hint">Open smartphone projection app</string>
+    <string name="settings_sound_section">Sound</string>
+    <string name="settings_android_sound">Sound &amp; Equalizer</string>
+    <string name="settings_android_sound_hint">System volumes, equalizer and audio effects</string>
+    <string name="settings_android_display">Display &amp; Wallpaper</string>
+    <string name="settings_android_display_hint">Android display, sleep and screen size options</string>
+    <string name="settings_android_all">Android settings</string>
+    <string name="settings_android_all_hint">Apps, storage, accounts, date and time</string>
+    <string name="settings_open_camera">Open camera</string>
+    <string name="settings_open_camera_hint">Open reverse, front or 360 camera view</string>
+    <string name="settings_open_nav">Open navigation</string>
+    <string name="settings_open_nav_hint">Launch the chosen GPS app (Google Maps, Waze…)</string>
 </resources>

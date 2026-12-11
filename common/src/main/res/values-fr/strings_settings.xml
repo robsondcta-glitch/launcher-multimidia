@@ -188,4 +188,22 @@
     <string name="settings_help_dock_item">When on, the icon appears in the dock for quick access. When off, the app stays available in the Apps drawer. At most %1$d of these optional icons can be on at once.</string>
     <string name="settings_help_zlink_name">Only changes the name and icon shown in the dock. The app behind it is the same (iPhone or Android connection). Pick the name you and passengers recognize most easily.</string>
     <string name="settings_help_dock_reset">Restores the five default dock icons: Radio, Music, Bluetooth Music, Phone and Equalizer. Home and Apps stay fixed. Does not change theme, font or the home screen.</string>
+    <string name="settings_connections_section">Connexions et Raccourcis</string>
+    <string name="settings_wifi">Wi-Fi et Internet</string>
+    <string name="settings_wifi_hint">Se connecter aux réseaux sans fil ou au partage du téléphone</string>
+    <string name="settings_bluetooth">Bluetooth</string>
+    <string name="settings_bluetooth_hint">Associer téléphones et appareils audio</string>
+    <string name="settings_carplay_auto">CarPlay / Android Auto</string>
+    <string name="settings_carplay_auto_hint">Ouvrir l\'application de projection du téléphone</string>
+    <string name="settings_sound_section">Son</string>
+    <string name="settings_android_sound">Son et Égaliseur</string>
+    <string name="settings_android_sound_hint">Volumes système, égaliseur et effets audio</string>
+    <string name="settings_android_display">Affichage Android</string>
+    <string name="settings_android_display_hint">Options de luminosité et d\'écran du système</string>
+    <string name="settings_android_all">Paramètres Android</string>
+    <string name="settings_android_all_hint">Applications, stockage, comptes, date et heure</string>
+    <string name="settings_open_camera">Ouvrir la caméra</string>
+    <string name="settings_open_camera_hint">Afficher la caméra de recul ou 360</string>
+    <string name="settings_open_nav">Ouvrir la navigation</string>
+    <string name="settings_open_nav_hint">Lancer l\'application GPS choisie (Google Maps, Waze…)</string>
 </resources>

@@ -18,7 +18,16 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- ===== Screen off and settings ===== -->
+    <!-- ===== Wi-Fi, screen off and settings ===== -->
+    <com.k4811.common.ui.IconView
+        android:id="@+id/wifi_button"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_gravity="top|right"
+        android:layout_marginRight="186dp"
+        android:layout_marginTop="14dp"
+        android:contentDescription="@string/home_wifi" />
+
     <com.k4811.common.ui.IconView
         android:id="@+id/screen_off_button"
         android:layout_width="72dp"
@@ -344,7 +353,7 @@
                 style="@style/PillButton"
                 android:layout_height="60dp"
                 android:text="@string/home_hang_up"
-                android:textColor="#FFFF6B6B"
+                android:textColor="@color/danger"
                 android:textSize="24sp" />
         </LinearLayout>
     </LinearLayout>

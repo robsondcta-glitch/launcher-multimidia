@@ -20,6 +20,7 @@ public class IconView extends View {
         MENU, DIAG, POWER, EXIT, RADIO, CHEVRON_LEFT, CHEVRON_RIGHT, SKIP_PREV, SKIP_NEXT, KEYBOARD,
         MUSIC, BLUETOOTH, EQUALIZER, PLAY, PAUSE, PHONE, APPS, FAN, SETTINGS, HOME, BATTERY, VOLUME, VOLUME_MUTE, SCREEN_OFF, PLUS, MINUS,
         AUX, CAMERA_360, VIDEO, PHONE_LINK, CARPLAY, ANDROID_AUTO,
+        WIFI, WIFI_OFF, NAVIGATION, SPOTIFY, YOUTUBE,
         STEREO, TOWER_FAR, SUN, MOON, HELP
     }
 
@@ -399,6 +400,50 @@ public class IconView extends View {
                 rect.set(2.5f, 5, 21.5f, 19);
                 c.drawRoundRect(rect, 2.5f, 2.5f, stroke);
                 triangle(c, 10, 8.5f, 10, 15.5f, 15.5f, 12);
+                break;
+            case WIFI:
+            case WIFI_OFF:
+                c.drawCircle(12, 18.5f, 1.4f, fill);
+                rect.set(7.5f, 14f, 16.5f, 23f);
+                c.drawArc(rect, -135, 90, false, stroke);
+                rect.set(4f, 10.5f, 20f, 26.5f);
+                c.drawArc(rect, -135, 90, false, stroke);
+                rect.set(0.5f, 7f, 23.5f, 30f);
+                c.drawArc(rect, -135, 90, false, stroke);
+                if (icon == Icon.WIFI_OFF) c.drawLine(4, 4, 20, 20, stroke);
+                break;
+            case NAVIGATION:
+                // Navigation arrow cursor (Maps / GPS).
+                path.reset();
+                path.moveTo(12, 2.5f);
+                path.lineTo(20, 20.5f);
+                path.lineTo(12, 16.2f);
+                path.lineTo(4, 20.5f);
+                path.close();
+                c.drawPath(path, stroke);
+                break;
+            case SPOTIFY:
+                // Streaming circle with three curved sound waves.
+                c.drawCircle(12, 12, 9.5f, stroke);
+                path.reset();
+                path.moveTo(6.8f, 9.4f);
+                path.quadTo(12f, 7.6f, 17.4f, 10f);
+                path.moveTo(7.6f, 12.6f);
+                path.quadTo(12f, 11.1f, 16.5f, 13.1f);
+                path.moveTo(8.5f, 15.7f);
+                path.quadTo(12f, 14.5f, 15.4f, 16.1f);
+                c.drawPath(path, stroke);
+                break;
+            case YOUTUBE:
+                // Play screen pill with filled play triangle.
+                rect.set(2.2f, 5.2f, 21.8f, 18.8f);
+                c.drawRoundRect(rect, 4.2f, 4.2f, stroke);
+                path.reset();
+                path.moveTo(9.8f, 8.6f);
+                path.lineTo(9.8f, 15.4f);
+                path.lineTo(15.8f, 12f);
+                path.close();
+                c.drawPath(path, fill);
                 break;
             case FAN:
                 c.drawCircle(12, 12, 2.2f, fill);

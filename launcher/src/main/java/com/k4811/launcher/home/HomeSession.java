@@ -7,11 +7,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.ContentObserver;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.KeyEvent;
 
 import com.acloud.newinterface.MusicBean;
 import com.k4811.common.bt.BtClient;
@@ -50,12 +53,15 @@ public final class HomeSession {
         public final boolean btPlaying;
         public final boolean a2dpKnown;
         public final boolean a2dpConnected;
+        public final boolean externalMedia;
+        public final boolean spotifyActive;
 
         Snapshot(int source, Kind kind, CallPhase call, String callName, String callNumber,
                  String title, String artist, String album, boolean playing,
                  int positionMs, int durationMs, String mediaId, String path,
                  String btTitle, String btArtist, boolean btPlaying,
-                 boolean a2dpKnown, boolean a2dpConnected) {
+                 boolean a2dpKnown, boolean a2dpConnected,
+                 boolean externalMedia, boolean spotifyActive) {
             this.source = source;
             this.kind = kind;
             this.call = call;
@@ -74,6 +80,8 @@ public final class HomeSession {
             this.btPlaying = btPlaying;
             this.a2dpKnown = a2dpKnown;
             this.a2dpConnected = a2dpConnected;
+            this.externalMedia = externalMedia;
+            this.spotifyActive = spotifyActive;
         }
     }
 
@@ -103,6 +111,8 @@ public final class HomeSession {
     private static final String ACTION_REFRESH_WIDGET = "action_refresh_music_widget_data";
     private static final String ACTION_META = "com.android.music.metachanged";
     private static final String ACTION_PLAYSTATE = "com.android.music.playstatechanged";
+    private static final String ACTION_SPOTIFY_META = "com.spotify.music.metadatachanged";
+    private static final String ACTION_SPOTIFY_PLAYSTATE = "com.spotify.music.playbackstatechanged";
     private static final String ACTION_PROGRESS = "com.nwd.ACTION_REFRESH_WIDGETPLAYTIME";
     private static final String EXTRA_CUR = "extra_widgetcurtime";
     private static final String EXTRA_TOTAL = "extra_widgettotaltime";
@@ -129,6 +139,8 @@ public final class HomeSession {
     private final Handler main = new Handler(Looper.getMainLooper());
     private Listener listener;
     private boolean ourMusic;
+    private boolean externalMedia;
+    private boolean spotifyActive;
 
     private int source = -1;
     private Kind lastKind = Kind.NONE;
@@ -220,12 +232,34 @@ public final class HomeSession {
     }
 
     public void usbTransport(int button) {
+        if (externalMedia && !ourMusic) {
+            int keyCode = button == USB_PREV ? KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                : button == USB_NEXT ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+            dispatchMediaKey(keyCode);
+            if (button == USB_TOGGLE) playing = !playing;
+            source = SOURCE_ANDROID;
+            noteUsb();
+            publish();
+            return;
+        }
         // App de música da suíte: ele mesmo avisa a central que virou a fonte.
         source = SOURCE_ANDROID;
         MusicRemote.send(context, button == USB_PREV ? MusicRemote.CMD_PREV
             : button == USB_NEXT ? MusicRemote.CMD_NEXT : MusicRemote.CMD_TOGGLE);
         noteUsb();
         publish();
+    }
+
+    private void dispatchMediaKey(int keyCode) {
+        AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return;
+        try {
+            long now = SystemClock.uptimeMillis();
+            am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
+            am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0));
+        } catch (Exception e) {
+            Log.d(TAG, "media key: " + e.getMessage());
+        }
     }
 
     /** Estado enviado pelo app de música (MusicRemote.ACTION_STATE). */
@@ -235,6 +269,8 @@ public final class HomeSession {
             publish();
             return;
         }
+        externalMedia = false;
+        spotifyActive = false;
         title = str(i, MusicRemote.EXTRA_TITLE);
         artist = str(i, MusicRemote.EXTRA_ARTIST);
         album = str(i, MusicRemote.EXTRA_ALBUM);
@@ -289,7 +325,8 @@ public final class HomeSession {
         try {
             return Settings.System.getInt(context.getContentResolver(), NwdConstants.SETTING_CURRENT_SOURCE);
         } catch (Settings.SettingNotFoundException e) {
-            return -1;
+            // Centrais Android sem MCU NWD permanecem na fonte Android (0).
+            return SOURCE_ANDROID;
         }
     }
 
@@ -408,7 +445,21 @@ public final class HomeSession {
             }
             return;
         }
+        if (ACTION_SPOTIFY_META.equals(action) || ACTION_SPOTIFY_PLAYSTATE.equals(action)) {
+            readSpotify(intent);
+            ourMusic = false;
+            externalMedia = true;
+            spotifyActive = true;
+            noteUsb();
+            publish();
+            return;
+        }
         if (ACTION_META.equals(action) || ACTION_PLAYSTATE.equals(action)) {
+            boolean hasNwdBean = intent.hasExtra("id");
+            if (!hasNwdBean && !ourMusic) {
+                externalMedia = true;
+                spotifyActive = false;
+            }
             readTrack(intent);
             noteUsb();
             publish();
@@ -500,6 +551,20 @@ public final class HomeSession {
         }
     }
 
+    private void readSpotify(Intent intent) {
+        String track = intent.getStringExtra("track");
+        String who = intent.getStringExtra("artist");
+        String disc = intent.getStringExtra("album");
+        if (track != null) title = track.trim();
+        if (who != null) artist = who.trim();
+        if (disc != null) album = disc.trim();
+        if (intent.hasExtra("playing")) playing = intent.getBooleanExtra("playing", false);
+        if (intent.hasExtra("length")) durationMs = Math.max(0, intent.getIntExtra("length", 0));
+        if (intent.hasExtra("playbackPosition")) positionMs = Math.max(0, intent.getIntExtra("playbackPosition", 0));
+        mediaId = null;
+        path = null;
+    }
+
     private void register() {
         if (receiverRegistered) return;
         IntentFilter filter = new IntentFilter();
@@ -507,6 +572,8 @@ public final class HomeSession {
         filter.addAction(MusicRemote.ACTION_STATE);
         filter.addAction(ACTION_META);
         filter.addAction(ACTION_PLAYSTATE);
+        filter.addAction(ACTION_SPOTIFY_META);
+        filter.addAction(ACTION_SPOTIFY_PLAYSTATE);
         filter.addAction(ACTION_PROGRESS);
         filter.addAction(ACTION_BT_PLAY);
         filter.addAction(ACTION_BT_PAUSE);
@@ -531,7 +598,8 @@ public final class HomeSession {
         l.onChanged(new Snapshot(
             source, resolveKind(), call, callName, callNumber,
             title, artist, album, playing, positionMs, durationMs, mediaId, path,
-            btTitle, btArtist, btPlaying, a2dpKnown, a2dpConnected));
+            btTitle, btArtist, btPlaying, a2dpKnown, a2dpConnected,
+            externalMedia, spotifyActive));
     }
 
     private static int readSourceExtra(Intent intent) {

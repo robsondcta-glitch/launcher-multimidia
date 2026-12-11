@@ -15,4 +15,5 @@
     <color name="hairline">#FF1C1F24</color>
     <color name="hairline_strong">#FF2C3036</color>
     <color name="caption">#FF7D838C</color>
+    <color name="danger">#FFFF6B6B</color>
 </resources>

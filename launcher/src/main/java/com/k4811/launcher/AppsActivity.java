@@ -27,6 +27,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.k4811.common.config.LauncherConfig;
 import com.k4811.launcher.home.AppCatalog;
 import com.k4811.common.ui.IconView;
 import com.k4811.common.ui.Touch;
@@ -44,8 +45,9 @@ import java.util.concurrent.Executors;
  */
 public class AppsActivity extends Activity {
 
-    /** Rows visible at once: two and a half, so the cut row shows there is more below. */
-    private static final float VISIBLE_ROWS = 2.5f;
+    /** Rows visible at once: two and a half in landscape, four and a half in portrait. */
+    private static final float VISIBLE_ROWS_LAND = 2.5f;
+    private static final float VISIBLE_ROWS_PORT = 4.5f;
     private static final float PRESSED_SCALE = 0.93f;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -60,12 +62,14 @@ public class AppsActivity extends Activity {
     private int loadGen;
     /** The cascade only plays when the drawer opens, not when coming back from an app. */
     private boolean animatedIn;
+    private String appliedLook;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Ui.applyDesignDensity(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_apps);
+        appliedLook = lookKey();
         Ui.applyFont(findViewById(R.id.apps_root));
 
         ((TextView) findViewById(R.id.apps_title)).setTypeface(Ui.semiBold(this));
@@ -77,6 +81,7 @@ public class AppsActivity extends Activity {
         back.setOnClickListener(v -> finish());
 
         grid = (GridView) findViewById(R.id.apps_grid);
+        grid.setNumColumns(Ui.isPortrait(this) ? 4 : 5);
         // A longer, softer fling than the default: the list glides to a stop.
         grid.setFriction(ViewConfiguration.getScrollFriction() * 0.7f);
         grid.setVelocityScale(1.15f);
@@ -87,9 +92,12 @@ public class AppsActivity extends Activity {
         // Row height follows the area the grid really got.
         grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int h = b - t;
-            if (h <= 0 || h == ob - ot) return;
+            int w = r - l;
+            if (h <= 0 || (h == ob - ot && w == or - ol)) return;
+            boolean portrait = h > w;
+            grid.setNumColumns(portrait ? 4 : 5);
             int usable = h - grid.getPaddingTop() - Math.round(Ui.dp(this, 8)) * 2;
-            int next = Math.round(usable / VISIBLE_ROWS);
+            int next = Math.round(usable / (portrait ? VISIBLE_ROWS_PORT : VISIBLE_ROWS_LAND));
             if (next != rowHeight) {
                 rowHeight = next;
                 v.post(adapter::notifyDataSetChanged);
@@ -101,8 +109,17 @@ public class AppsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!lookKey().equals(appliedLook)) {
+            recreate();
+            return;
+        }
         Ui.hideSystemBars(getWindow());
         reload();
+    }
+
+    private String lookKey() {
+        return LauncherConfig.language(this) + "|" + LauncherConfig.theme(this)
+            + "|" + LauncherConfig.darkMode(this) + "|" + LauncherConfig.font(this);
     }
 
     @Override
