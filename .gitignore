@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------- build e Gradle
+build/
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+captures/
+out/
+*.class
+*.dex
+*.log
+
+# ---------------------------------------------------------------- pacotes gerados
+*.apk
+*.aab
+*.ap_
+*.apks
+*.idsig
+output-metadata.json
+*.zip
+updateApk/**
+!updateApk/.gitkeep
+/dist/
+
+# ---------------------------------------------------------------- chaves e segredos
+keystore.properties
+keys/
+*.jks
+*.keystore
+*.p12
+*.pk8
+*.pem
+signing.properties
+
+# ---------------------------------------------------------------- configuração local
+local.properties
+*.env
+.env*
+
+# ---------------------------------------------------------------- IDEs e editores
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.project
+.classpath
+.settings/
+*.swp
+*~
+
+# ---------------------------------------------------------------- sistema
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------- notas locais (fora do remoto)
+local/
+
+# ---------------------------------------------------------------- Claude Code
+.claude/settings.local.json
