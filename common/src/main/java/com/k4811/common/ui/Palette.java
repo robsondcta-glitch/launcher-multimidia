@@ -15,13 +15,23 @@ public final class Palette {
     /** Theme index for the original monochrome look (grayscale, black background). */
     public static final int DEFAULT = -1;
     /** Number of hues; themes 0..HUES-1 are "black", HUES..2*HUES-1 are "tinted". */
-    public static final int HUES = 6;
+    public static final int HUES = 9;
     /** Grayscale with a graphite (lighter) background. */
     public static final int GRAY_TINTED = HUES * 2;
     /** Valid themes: DEFAULT and 0..THEMES-1. */
     public static final int THEMES = GRAY_TINTED + 1;
 
-    /** Accent per hue (OKLCH lightness, chroma, hue): blue, violet, red, orange, yellow, green. */
+    /** Theme indices matching automotive brand presets (black and tinted variants). */
+    public static final int THEME_VW_ICE = 6;
+    public static final int THEME_VW_ICE_TINTED = HUES + 6;
+    public static final int THEME_CHEVY_GOLD = 7;
+    public static final int THEME_CHEVY_GOLD_TINTED = HUES + 7;
+    public static final int THEME_AMBER = 8;
+
+    /**
+     * Accent per hue (OKLCH lightness, chroma, hue):
+     * blue, violet, red, orange, yellow, green, ice-cyan (VW), gold (Chevrolet), amber.
+     */
     private static final double[][] ACCENTS = {
         {0.72, 0.15, 255},
         {0.72, 0.16, 300},
@@ -29,6 +39,9 @@ public final class Palette {
         {0.76, 0.16, 55},
         {0.88, 0.16, 95},
         {0.78, 0.17, 150},
+        {0.80, 0.14, 215},
+        {0.80, 0.14, 80},
+        {0.74, 0.17, 42},
     };
 
     // Semantic colors: identical in every theme.

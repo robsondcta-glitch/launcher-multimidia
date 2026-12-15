@@ -12,9 +12,9 @@ Tudo que mais de um app usa: dock e navegação entre apps, tema/fonte/idioma/de
 |---|---|---|
 | `com.k4811.common` | `Apps`, `SuiteApp` | packages dos apps (do `BuildConfig`) e actions da suíte; Application base (CrashLog, idioma, BottomBar) |
 | `config` | `NwdConfigs`, `LauncherConfig` | pasta `/sdcard/nwd-configs`, gravação atômica de JSON; leitura/gravação do `launcher.json` |
-| `ui` | `Ui`, `Palette`, `ThemeInflater`, `ThemeDrawables`, `DockView`, `DockNavigator`, `Splash`, `IconView`, `ButtonIcon`, `Touch` | cores, fontes, idioma, densidade 1280×720; temas OKLCH; dock; navegação; ícones vetoriais; ícone à esquerda de botão de texto (MP3, EQ); feedback de toque |
+| `ui` | `Ui`, `Palette`, `ThemeInflater`, `ThemeDrawables`, `DockView`, `DockNavigator`, `Splash`, `BootSplash`, `CarLogoView`, `IconView`, `ButtonIcon`, `Touch` | cores, fontes, idioma, densidade 1280×720; 20 temas OKLCH; dock; navegação; splash de abertura com emblema vetorial da marca (Chevrolet, Volkswagen ou imagem customizada); ícones vetoriais; ícone à esquerda de botão de texto (MP3, EQ); feedback de toque |
 | `audio` | `PlayerHandoff`, `AudioGains` | uma fonte por vez entre apps; volume por fonte (painel escondido) |
-| `home` | `HomeGrid`, `HomeImage`, `GpsClient` | áreas A–F e módulos da tela inicial; imagem da pasta `K4811/`; GPS |
+| `home` | `HomeGrid`, `HomeImage`, `HomeWallpaper`, `GpsClient` | áreas A–F e módulos da tela inicial; imagem da pasta `K4811/`; 62 fundos embutidos (31 escuros + 31 claros, 1280×560); GPS |
 | `radio` | `RadioClient`, `RadioState`, `PresetStore`, `StationArt`, `Band`, `BandRange`, `Preset` | cliente do serviço de rádio da NWD; favoritas em `K4811/radio/radio.config.json`; arte das estações |
 | `music` | `MusicRemote`, `AlbumArt` | contrato MP3 ↔ launcher; capa da faixa |
 | `eq` | `EqModel`, `SettingClient` | modelo do EQ e cliente do SettingService (usados por eq, car-setting, AudioGains) |
@@ -33,7 +33,7 @@ Declara `READ_EXTERNAL_STORAGE` e o receiver `com.k4811.common.system.BottomBar$
 | Chave | Tipo | Padrão | Uso |
 |---|---|---|---|
 | `version` | int | 2 | formato |
-| `language` | string | `en` | `pt en es fr ru ja zh hi` (`LauncherConfig.LANGUAGES`) |
+| `language` | string | `pt` | `pt en es fr ru ja zh hi` (`LauncherConfig.LANGUAGES`) |
 | `theme` | int | -1 | `Palette.DEFAULT` (-1) ou 0..`Palette.THEMES`-1 |
 | `dark_mode` | bool | true | fundo escuro; `false` inverte luminosidade dos neutros (fundo claro) |
 | `font` | string | `Exo2` | `Exo2 Montserrat Rajdhani Outfit Inter PublicSans` (arquivos `assets/fonts/<id>-400/500/600.ttf`) |
@@ -42,6 +42,11 @@ Declara `READ_EXTERNAL_STORAGE` e o receiver `com.k4811.common.system.BottomBar$
 | `hide_bottom_bar` | bool | false | esconder a barra da NWD |
 | `home_layout` | string | `now_playing:left,clock:center_top,volume:center_bottom,fan:right_top,bluetooth:right_middle` | `módulo:área` separados por vírgula; ids de `HomeGrid.Module/Slot` |
 | `home_image` | string | — | caminho da imagem do módulo Imagem |
+| `home_wallpaper_dark` | int | 0 | fundo da tela inicial no modo escuro (0 = cor sólida, 1..31 = `assets/wallpapers/dark_XX.webp`) |
+| `home_wallpaper_light` | int | 0 | fundo da tela inicial no modo claro (0 = cor sólida, 1..31 = `assets/wallpapers/light_XX.webp`) |
+| `boot_logo` | int | 0 | logo ao inicializar (0 desligado, 1 Chevrolet, 2 Volkswagen, 3 imagem personalizada) |
+| `boot_logo_image` | string | — | caminho da imagem personalizada de abertura (`K4811/`) |
+| `boot_logo_seconds` | int (s) | 3 | duração da abertura (2, 3 ou 5 s) |
 | `nav_package` | string | — | pacote do app de navegação escolhido (Google Maps, Waze…) |
 | `show_voltmeter`, `show_day_night` | bool | true | barra superior da tela inicial |
 | `show_volume_overlay` | bool | true | barra flutuante de volume do launcher |

@@ -206,4 +206,26 @@
     <string name="settings_open_camera_hint">Afficher la caméra de recul ou 360</string>
     <string name="settings_open_nav">Ouvrir la navigation</string>
     <string name="settings_open_nav_hint">Lancer l\'application GPS choisie (Google Maps, Waze…)</string>
+    <string name="settings_brand_section">Marque et Démarrage</string>
+    <string name="settings_boot_logo">Logo au démarrage</string>
+    <string name="settings_boot_logo_hint">Emblème animé affiché à l\'allumage de l\'écran</string>
+    <string name="settings_boot_logo_off">Désactivé</string>
+    <string name="settings_boot_logo_chevrolet">Chevrolet</string>
+    <string name="settings_boot_logo_volkswagen">Volkswagen</string>
+    <string name="settings_boot_logo_custom">Image personnalisée (K4811/)</string>
+    <string name="settings_boot_logo_pick">Choisir l\'image du logo</string>
+    <string name="settings_boot_logo_duration">Durée du logo</string>
+    <string name="settings_boot_logo_duration_hint">Durée d\'affichage au démarrage (toucher pour passer)</string>
+    <string name="settings_boot_logo_preview">Tester le démarrage</string>
+    <string name="settings_boot_logo_preview_hint">Afficher l\'animation du logo maintenant</string>
+    <string name="settings_brand_preset">Thème rapide constructeur</string>
+    <string name="settings_brand_preset_hint">Applique la couleur du tableau de bord et le logo</string>
+    <string name="settings_wallpaper">Image de fond</string>
+    <string name="settings_wallpaper_hint_dark">Fonds du mode sombre — reste enregistré à chaque démarrage</string>
+    <string name="settings_wallpaper_hint_light">Fonds du mode clair — reste enregistré à chaque démarrage</string>
+    <string name="settings_wallpaper_mode_dark">Sombre</string>
+    <string name="settings_wallpaper_mode_light">Clair</string>
+    <string name="settings_wallpaper_none">Couleur unie</string>
+    <string name="settings_wallpaper_item">Thème %1$d</string>
+    <string name="settings_help_wallpaper">Choisit l\'image de fond de l\'écran d\'accueil. Les modes sombre et clair mémorisent chacun leur propre image, conservée à chaque démarrage du lanceur. Choisissez Couleur unie pour utiliser uniquement la couleur du thème.</string>
 </resources>

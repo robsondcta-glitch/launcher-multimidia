@@ -12,6 +12,16 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
+    <!-- Wallpaper chosen for the current dark/light mode (Settings › Customize). -->
+    <ImageView
+        android:id="@+id/home_wallpaper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
     <!-- Free area: holding ~1 s opens Android Settings (emergency exit). -->
     <View
         android:id="@+id/home_space"
@@ -482,6 +492,12 @@
             android:text="@string/home_image_empty"
             android:textColor="@color/text_dim"
             android:textSize="20sp" />
+
+        <com.k4811.common.ui.CarLogoView
+            android:id="@+id/image_brand_logo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/image_view"

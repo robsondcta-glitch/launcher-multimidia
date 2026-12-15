@@ -22,6 +22,7 @@ import com.k4811.common.config.LauncherConfig;
 import com.k4811.car.setting.ui.HomeMapView;
 import com.k4811.common.ui.IconView;
 import com.k4811.car.setting.ui.OptionList;
+import com.k4811.car.setting.ui.WallpaperPickerDialog;
 import com.k4811.common.ui.ThemeDrawables;
 import com.k4811.common.ui.Touch;
 import com.k4811.common.ui.Ui;
@@ -48,6 +49,7 @@ public class HomeSettingsActivity extends Activity {
 
     private OptionList list;
     private HomeMapView map;
+    private OptionList.Row wallpaperRow;
     private OptionList.Row imageRow;
     private final Map<HomeGrid.Module, TextView> slotButtons = new EnumMap<>(HomeGrid.Module.class);
     private Dialog dialog;
@@ -86,12 +88,24 @@ public class HomeSettingsActivity extends Activity {
             // Subtítulo explicativo fica fixo; o nome da foto atual vai na nota.
             imageRow.setNote(image == null ? getString(R.string.settings_home_no_image)
                 : image.isFile() ? HomeImage.displayName(image) : getString(R.string.settings_home_image_missing), false);
+            if (wallpaperRow != null) {
+                wallpaperRow.setSubtitle(WallpaperPickerDialog.summary(this));
+            }
         });
         list.renderAll();
         Touch.install(findViewById(android.R.id.content));
     }
 
     private void build() {
+        list.section(getString(R.string.settings_home_section));
+        wallpaperRow = list.action(getString(R.string.settings_wallpaper),
+            WallpaperPickerDialog.summary(this),
+            getString(R.string.settings_choose), () -> {
+                if (dialog != null) dialog.dismiss();
+                dialog = WallpaperPickerDialog.show(this, loader, () -> list.renderAll());
+            })
+            .help(getString(R.string.settings_help_wallpaper));
+
         list.section(getString(R.string.settings_home_modules));
 
         for (HomeGrid.Module module : HomeGrid.Module.values()) {

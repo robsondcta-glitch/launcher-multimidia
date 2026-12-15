@@ -3,6 +3,7 @@ package com.k4811.common.config;
 import android.content.Context;
 
 import com.k4811.common.home.HomeGrid;
+import com.k4811.common.home.HomeWallpaper;
 import com.k4811.common.ui.DockView;
 import com.k4811.common.ui.Palette;
 
@@ -46,6 +47,8 @@ public final class LauncherConfig {
     private static final String KEY_VOLUME = "show_volume_controls";
     private static final String KEY_HOME_LAYOUT = "home_layout";
     private static final String KEY_HOME_IMAGE = "home_image";
+    private static final String KEY_WALLPAPER_DARK = "home_wallpaper_dark";
+    private static final String KEY_WALLPAPER_LIGHT = "home_wallpaper_light";
     private static final String KEY_HIDE_BOTTOM_BAR = "hide_bottom_bar";
     private static final String KEY_ZLINK_NAME = "zlink_name";
     private static final String KEY_ASK_DEFAULT = "ask_default_launcher";
@@ -54,6 +57,9 @@ public final class LauncherConfig {
     private static final String KEY_EDGE_MENU = "edge_menu";
     private static final String KEY_EDGE_MENU_SIDE = "edge_menu_side";
     private static final String KEY_NAV_PACKAGE = "nav_package";
+    private static final String KEY_BOOT_LOGO = "boot_logo";
+    private static final String KEY_BOOT_LOGO_IMAGE = "boot_logo_image";
+    private static final String KEY_BOOT_LOGO_SECONDS = "boot_logo_seconds";
 
     /** Launcher original da NWD (valor de fábrica de persist.nwd.launcher.default). */
     public static final String ORIGINAL_LAUNCHER = "com.android.launcher";
@@ -69,7 +75,7 @@ public final class LauncherConfig {
         "🇧🇷 Português", "🇺🇸 English", "🇪🇸 Español", "🇫🇷 Français",
         "🇷🇺 Русский", "🇯🇵 日本語", "🇨🇳 中文（普通话）", "🇮🇳 हिन्दी",
     };
-    public static final String DEFAULT_LANGUAGE = "en";
+    public static final String DEFAULT_LANGUAGE = "pt";
 
     /** Fontes: prefixo dos arquivos em assets/fonts ({@code <id>-400/500/600.ttf}). */
     public static final String[] FONTS = {"Exo2", "Montserrat", "Rajdhani", "Outfit", "Inter", "PublicSans"};
@@ -120,7 +126,7 @@ public final class LauncherConfig {
 
     // ------------------------------------------------------------------ todos os apps
 
-    /** Idioma escolhido; inglês quando nada foi escolhido ou o gravado não existe mais. */
+    /** Idioma escolhido; português quando nada foi escolhido ou o gravado não existe mais. */
     public static String language(Context c) {
         String tag = string(KEY_LANGUAGE, DEFAULT_LANGUAGE);
         for (String known : LANGUAGES) {
@@ -329,6 +335,28 @@ public final class LauncherConfig {
         return put(KEY_HOME_IMAGE, path);
     }
 
+    /** Fundo da tela inicial no modo escuro: 0 = nenhum (cor do tema), 1..HomeWallpaper.COUNT_DARK. */
+    public static int homeWallpaperDark(Context c) {
+        int v = integer(KEY_WALLPAPER_DARK, 0);
+        return v >= 0 && v <= HomeWallpaper.COUNT_DARK ? v : 0;
+    }
+
+    public static boolean setHomeWallpaperDark(Context c, int index) {
+        int clamped = index >= 0 && index <= HomeWallpaper.COUNT_DARK ? index : 0;
+        return put(KEY_WALLPAPER_DARK, clamped);
+    }
+
+    /** Fundo da tela inicial no modo claro: 0 = nenhum (cor do tema), 1..HomeWallpaper.COUNT_LIGHT. */
+    public static int homeWallpaperLight(Context c) {
+        int v = integer(KEY_WALLPAPER_LIGHT, 0);
+        return v >= 0 && v <= HomeWallpaper.COUNT_LIGHT ? v : 0;
+    }
+
+    public static boolean setHomeWallpaperLight(Context c, int index) {
+        int clamped = index >= 0 && index <= HomeWallpaper.COUNT_LIGHT ? index : 0;
+        return put(KEY_WALLPAPER_LIGHT, clamped);
+    }
+
     /** Pacote do app de navegação escolhido (Google Maps, Waze…); null se ainda não escolhido. */
     public static String navPackage(Context c) {
         String pkg = string(KEY_NAV_PACKAGE, null);
@@ -337,6 +365,48 @@ public final class LauncherConfig {
 
     public static boolean setNavPackage(Context c, String pkg) {
         return put(KEY_NAV_PACKAGE, pkg == null || pkg.trim().isEmpty() ? null : pkg.trim());
+    }
+
+    /** Logo de abertura da multimídia (BootSplash). */
+    public static final int BOOT_LOGO_OFF = 0;
+    public static final int BOOT_LOGO_CHEVROLET = 1;
+    public static final int BOOT_LOGO_VOLKSWAGEN = 2;
+    public static final int BOOT_LOGO_CUSTOM = 3;
+    public static final int[] BOOT_LOGOS = {
+        BOOT_LOGO_OFF, BOOT_LOGO_CHEVROLET, BOOT_LOGO_VOLKSWAGEN, BOOT_LOGO_CUSTOM
+    };
+    public static final int[] BOOT_LOGO_DURATIONS = {2, 3, 5};
+
+    public static int bootLogo(Context c) {
+        int v = integer(KEY_BOOT_LOGO, BOOT_LOGO_OFF);
+        return v >= BOOT_LOGO_OFF && v <= BOOT_LOGO_CUSTOM ? v : BOOT_LOGO_OFF;
+    }
+
+    public static boolean setBootLogo(Context c, int logo) {
+        return put(KEY_BOOT_LOGO, logo);
+    }
+
+    /** Caminho de imagem customizada para a tela de abertura (pasta K4811/). */
+    public static String bootLogoImage(Context c) {
+        String p = string(KEY_BOOT_LOGO_IMAGE, null);
+        return p == null || p.trim().isEmpty() ? null : p.trim();
+    }
+
+    public static boolean setBootLogoImage(Context c, String path) {
+        return put(KEY_BOOT_LOGO_IMAGE, path == null || path.trim().isEmpty() ? null : path.trim());
+    }
+
+    /** Duração em segundos da logo de abertura (2, 3 ou 5 s). */
+    public static int bootLogoSeconds(Context c) {
+        int s = integer(KEY_BOOT_LOGO_SECONDS, 3);
+        for (int allowed : BOOT_LOGO_DURATIONS) {
+            if (allowed == s) return s;
+        }
+        return 3;
+    }
+
+    public static boolean setBootLogoSeconds(Context c, int seconds) {
+        return put(KEY_BOOT_LOGO_SECONDS, seconds);
     }
 
     /**

@@ -206,4 +206,26 @@
     <string name="settings_open_camera_hint">Visualizar a câmera de ré, frontal ou 360</string>
     <string name="settings_open_nav">Abrir navegação</string>
     <string name="settings_open_nav_hint">Iniciar o app de GPS configurado (Google Maps, Waze…)</string>
+    <string name="settings_brand_section">Marca do Carro e Abertura</string>
+    <string name="settings_boot_logo">Logo ao inicializar</string>
+    <string name="settings_boot_logo_hint">Emblema animado da marca exibido ao ligar a multimídia</string>
+    <string name="settings_boot_logo_off">Desligado</string>
+    <string name="settings_boot_logo_chevrolet">Chevrolet</string>
+    <string name="settings_boot_logo_volkswagen">Volkswagen</string>
+    <string name="settings_boot_logo_custom">Imagem personalizada (K4811/)</string>
+    <string name="settings_boot_logo_pick">Escolher imagem da logo</string>
+    <string name="settings_boot_logo_duration">Duração da abertura</string>
+    <string name="settings_boot_logo_duration_hint">Tempo que a logo fica na tela ao iniciar (toque para pular)</string>
+    <string name="settings_boot_logo_preview">Testar abertura</string>
+    <string name="settings_boot_logo_preview_hint">Exibir a animação da logo na tela agora</string>
+    <string name="settings_brand_preset">Tema rápido da marca</string>
+    <string name="settings_brand_preset_hint">Aplica a cor do painel e a logo da montadora com um toque</string>
+    <string name="settings_wallpaper">Imagem de fundo</string>
+    <string name="settings_wallpaper_hint_dark">Fundos do modo escuro — fica salvo sempre que o launcher iniciar</string>
+    <string name="settings_wallpaper_hint_light">Fundos do modo claro — fica salvo sempre que o launcher iniciar</string>
+    <string name="settings_wallpaper_mode_dark">Escuro</string>
+    <string name="settings_wallpaper_mode_light">Claro</string>
+    <string name="settings_wallpaper_none">Cor sólida</string>
+    <string name="settings_wallpaper_item">Tema %1$d</string>
+    <string name="settings_help_wallpaper">Escolhe a imagem de fundo da tela inicial do launcher. O modo escuro e o modo claro guardam cada um a sua imagem, e o fundo escolhido permanece salvo sempre que o launcher iniciar. Escolha Cor sólida para usar apenas a cor lisa do tema.</string>
 </resources>

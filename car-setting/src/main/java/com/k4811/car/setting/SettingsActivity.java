@@ -24,6 +24,7 @@ import com.k4811.common.audio.AudioGains;
 import com.k4811.car.setting.audio.AudioPanel;
 import com.k4811.car.setting.home.AppCatalog;
 import com.k4811.common.config.LauncherConfig;
+import com.k4811.common.home.HomeImage;
 import com.k4811.common.system.BottomBar;
 import com.k4811.common.system.CrashLog;
 import com.k4811.common.system.DevMode;
@@ -31,13 +32,17 @@ import com.k4811.common.system.ExternalApps;
 import com.k4811.common.system.NwdSettings;
 import com.k4811.car.setting.system.PlatformCompat;
 import com.k4811.common.system.SystemProps;
+import com.k4811.common.ui.BootSplash;
 import com.k4811.common.ui.IconView;
+import com.k4811.common.ui.Palette;
 import com.k4811.car.setting.ui.InputDialog;
 import com.k4811.car.setting.ui.OptionList;
 import com.k4811.car.setting.ui.ThemeSwatches;
+import com.k4811.car.setting.ui.WallpaperPickerDialog;
 import com.k4811.common.ui.Touch;
 import com.k4811.common.ui.Ui;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -70,7 +75,10 @@ public class SettingsActivity extends Activity {
     private AudioPanel audio;
     private OptionList list;
     private OptionList.Row navAppRow;
+    private OptionList.Row wallpaperRow;
+    private OptionList.Row customLogoRow;
     private OptionList.Row defaultLauncherRow;
+    private int activePanel = PANEL_MAIN;
     private Dialog dialog;
 
     private final android.database.ContentObserver observer = new android.database.ContentObserver(handler) {
@@ -107,6 +115,7 @@ public class SettingsActivity extends Activity {
 
         list.into(panels[PANEL_CUSTOMIZE]);
         buildAppearance();
+        buildCarBrand();
         buildHomeScreen();
 
         list.into(panels[PANEL_ASSISTS]);
@@ -141,6 +150,15 @@ public class SettingsActivity extends Activity {
             String pkg = ExternalApps.resolveNavigationPackage(this);
             String name = appLabel(pkg);
             navAppRow.setSubtitle(name != null ? name : getString(R.string.settings_nav_app_hint));
+        }
+        if (wallpaperRow != null) {
+            wallpaperRow.setSubtitle(WallpaperPickerDialog.summary(this));
+        }
+        if (customLogoRow != null) {
+            String path = LauncherConfig.bootLogoImage(this);
+            File f = path == null ? null : new File(path);
+            customLogoRow.setSubtitle(f != null && f.isFile()
+                ? HomeImage.displayName(f) : getString(R.string.settings_home_no_image));
         }
         if (defaultLauncherRow != null && nwd()) {
             String cur = SystemProps.get(SystemProps.PROP_DEFAULT_LAUNCHER, "").trim();
@@ -189,10 +207,15 @@ public class SettingsActivity extends Activity {
             ? View.VISIBLE : View.GONE);
         carSettings.setTypeface(Ui.medium(this));
         carSettings.setOnClickListener(v -> ExternalApps.openCarSettings(this, null));
-        showPanel(PANEL_MAIN);
+        int initial = getIntent() != null ? getIntent().getIntExtra("panel", PANEL_MAIN) : PANEL_MAIN;
+        if (initial < 0 || initial >= panels.length || tabs[initial].getVisibility() != View.VISIBLE) {
+            initial = PANEL_MAIN;
+        }
+        showPanel(initial);
     }
 
     private void showPanel(int panel) {
+        activePanel = panel;
         for (int i = 0; i < panels.length; i++) {
             panels[i].setVisibility(i == panel ? View.VISIBLE : View.GONE);
             tabs[i].setActivated(i == panel);
@@ -296,6 +319,10 @@ public class SettingsActivity extends Activity {
         list.custom(getString(R.string.settings_theme_color), getString(R.string.settings_theme_color_hint),
             new ThemeSwatches(this, theme, this::pickTheme))
             .help(getString(R.string.settings_help_theme_color));
+        wallpaperRow = list.action(getString(R.string.settings_wallpaper),
+            WallpaperPickerDialog.summary(this),
+            getString(R.string.settings_choose), this::pickWallpaper)
+            .help(getString(R.string.settings_help_wallpaper));
         int[] values = new int[LauncherConfig.FONTS.length];
         for (int i = 0; i < values.length; i++) values[i] = i;
         list.choice(getString(R.string.settings_font), getString(R.string.settings_font_hint),
@@ -320,13 +347,94 @@ public class SettingsActivity extends Activity {
         restartScreens();
     }
 
+    private void pickWallpaper() {
+        if (dialog != null) dialog.dismiss();
+        dialog = WallpaperPickerDialog.show(this, loader, this::renderAll);
+    }
+
     private void restartScreens() {
         Ui.applyLanguage(this);
         Intent again = new Intent(this, SettingsActivity.class);
+        again.putExtra("panel", activePanel);
         again.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(again);
         finish();
         overridePendingTransition(0, 0);
+    }
+
+    private void buildCarBrand() {
+        list.section(getString(R.string.settings_brand_section));
+        OptionList.Row preset = list.plain(getString(R.string.settings_brand_preset),
+            getString(R.string.settings_brand_preset_hint));
+        preset.addButton(getString(R.string.settings_boot_logo_chevrolet),
+            () -> applyBrandPreset(LauncherConfig.BOOT_LOGO_CHEVROLET, Palette.THEME_CHEVY_GOLD));
+        preset.addButton(getString(R.string.settings_boot_logo_volkswagen),
+            () -> applyBrandPreset(LauncherConfig.BOOT_LOGO_VOLKSWAGEN, Palette.THEME_VW_ICE));
+
+        String[] logoLabels = {
+            getString(R.string.settings_boot_logo_off),
+            getString(R.string.settings_boot_logo_chevrolet),
+            getString(R.string.settings_boot_logo_volkswagen),
+            getString(R.string.settings_boot_logo_custom),
+        };
+        list.choice(getString(R.string.settings_boot_logo), getString(R.string.settings_boot_logo_hint),
+            logoLabels, LauncherConfig.BOOT_LOGOS,
+            () -> LauncherConfig.bootLogo(this),
+            logo -> LauncherConfig.setBootLogo(this, logo)).local();
+
+        customLogoRow = list.action(getString(R.string.settings_boot_logo_pick),
+            getString(R.string.settings_home_no_image),
+            getString(R.string.settings_choose), this::pickCustomLogoImage)
+            .visibleWhen(() -> LauncherConfig.bootLogo(this) == LauncherConfig.BOOT_LOGO_CUSTOM);
+
+        int[] durValues = LauncherConfig.BOOT_LOGO_DURATIONS;
+        String[] durLabels = new String[durValues.length];
+        for (int i = 0; i < durValues.length; i++) durLabels[i] = durValues[i] + " s";
+        list.choice(getString(R.string.settings_boot_logo_duration), getString(R.string.settings_boot_logo_duration_hint),
+            durLabels, durValues,
+            () -> LauncherConfig.bootLogoSeconds(this),
+            sec -> LauncherConfig.setBootLogoSeconds(this, sec))
+            .local()
+            .visibleWhen(() -> LauncherConfig.bootLogo(this) != LauncherConfig.BOOT_LOGO_OFF);
+
+        list.action(getString(R.string.settings_boot_logo_preview), getString(R.string.settings_boot_logo_preview_hint),
+            getString(R.string.settings_open), () -> BootSplash.showIfConfigured(this))
+            .visibleWhen(() -> LauncherConfig.bootLogo(this) != LauncherConfig.BOOT_LOGO_OFF);
+    }
+
+    private void applyBrandPreset(int logo, int theme) {
+        LauncherConfig.setBootLogo(this, logo);
+        LauncherConfig.setDarkMode(this, true);
+        LauncherConfig.setTheme(this, theme);
+        restartScreens();
+    }
+
+    private void pickCustomLogoImage() {
+        loader.execute(() -> {
+            final List<File> files = HomeImage.list();
+            handler.post(() -> {
+                if (isFinishing()) return;
+                if (files.isEmpty()) {
+                    List<File> roots = HomeImage.roots();
+                    String where = roots.isEmpty() ? "K4811/" : roots.get(roots.size() - 1).getAbsolutePath();
+                    Toast.makeText(this, getString(R.string.settings_home_images_empty, where),
+                        Toast.LENGTH_LONG).show();
+                    return;
+                }
+                String current = LauncherConfig.bootLogoImage(this);
+                String[] labels = new String[files.size()];
+                int selected = -1;
+                for (int i = 0; i < files.size(); i++) {
+                    File f = files.get(i);
+                    labels[i] = HomeImage.displayName(f);
+                    if (f.getAbsolutePath().equals(current)) selected = i;
+                }
+                list.showChoices(getString(R.string.settings_boot_logo_pick), labels, null, selected, i -> {
+                    LauncherConfig.setBootLogoImage(this, files.get(i).getAbsolutePath());
+                    renderAll();
+                });
+            });
+        });
     }
 
     private void buildHomeScreen() {

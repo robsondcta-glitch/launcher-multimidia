@@ -206,4 +206,26 @@
     <string name="settings_open_camera_hint">Ver la cámara trasera, frontal o 360</string>
     <string name="settings_open_nav">Abrir navegación</string>
     <string name="settings_open_nav_hint">Iniciar la app de GPS elegida (Google Maps, Waze…)</string>
+    <string name="settings_brand_section">Marca del Coche e Inicio</string>
+    <string name="settings_boot_logo">Logo al iniciar</string>
+    <string name="settings_boot_logo_hint">Emblema animado mostrado al encender la pantalla</string>
+    <string name="settings_boot_logo_off">Desactivado</string>
+    <string name="settings_boot_logo_chevrolet">Chevrolet</string>
+    <string name="settings_boot_logo_volkswagen">Volkswagen</string>
+    <string name="settings_boot_logo_custom">Imagen personalizada (K4811/)</string>
+    <string name="settings_boot_logo_pick">Elegir imagen del logo</string>
+    <string name="settings_boot_logo_duration">Duración del logo</string>
+    <string name="settings_boot_logo_duration_hint">Tiempo que el logo permanece al iniciar (toca para saltar)</string>
+    <string name="settings_boot_logo_preview">Probar inicio</string>
+    <string name="settings_boot_logo_preview_hint">Ver la animación del logo ahora mismo</string>
+    <string name="settings_brand_preset">Tema rápido de marca</string>
+    <string name="settings_brand_preset_hint">Aplica el color del tablero y el logo de la marca</string>
+    <string name="settings_wallpaper">Imagen de fondo</string>
+    <string name="settings_wallpaper_hint_dark">Fondos para el modo oscuro — se guarda al iniciar el launcher</string>
+    <string name="settings_wallpaper_hint_light">Fondos para el modo claro — se guarda al iniciar el launcher</string>
+    <string name="settings_wallpaper_mode_dark">Oscuro</string>
+    <string name="settings_wallpaper_mode_light">Claro</string>
+    <string name="settings_wallpaper_none">Color sólido</string>
+    <string name="settings_wallpaper_item">Tema %1$d</string>
+    <string name="settings_help_wallpaper">Elige la imagen de fondo de la pantalla de inicio. El modo oscuro y el modo claro recuerdan cada uno su propia imagen, y queda guardada cada vez que se inicia el launcher. Elige Color sólido para usar solo el fondo del tema.</string>
 </resources>

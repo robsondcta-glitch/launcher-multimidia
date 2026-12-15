@@ -206,4 +206,26 @@
     <string name="settings_open_camera_hint">バックカメラまたは 360 カメラを表示</string>
     <string name="settings_open_nav">ナビを開く</string>
     <string name="settings_open_nav_hint">選択した地図アプリ（Google マップなど）を起動</string>
+    <string name="settings_brand_section">車種ブランドと起動画面</string>
+    <string name="settings_boot_logo">起動時の車ロゴ</string>
+    <string name="settings_boot_logo_hint">起動時にアニメーション表示されるブランドエンブレム</string>
+    <string name="settings_boot_logo_off">オフ</string>
+    <string name="settings_boot_logo_chevrolet">Chevrolet</string>
+    <string name="settings_boot_logo_volkswagen">Volkswagen</string>
+    <string name="settings_boot_logo_custom">カスタム画像 (K4811/)</string>
+    <string name="settings_boot_logo_pick">ロゴ画像を選択</string>
+    <string name="settings_boot_logo_duration">表示時間</string>
+    <string name="settings_boot_logo_duration_hint">起動ロゴの表示時間（タップでスキップ）</string>
+    <string name="settings_boot_logo_preview">起動画面をプレビュー</string>
+    <string name="settings_boot_logo_preview_hint">今すぐロゴアニメーションを再生します</string>
+    <string name="settings_brand_preset">ブランドテーマ一括設定</string>
+    <string name="settings_brand_preset_hint">メーカーに合わせた配色と起動ロゴを適用します</string>
+    <string name="settings_wallpaper">ホーム背景画像</string>
+    <string name="settings_wallpaper_hint_dark">ダークモード用の壁紙 — 起動時に毎回表示されます</string>
+    <string name="settings_wallpaper_hint_light">ライトモード用の壁紙 — 起動時に毎回表示されます</string>
+    <string name="settings_wallpaper_mode_dark">ダーク</string>
+    <string name="settings_wallpaper_mode_light">ライト</string>
+    <string name="settings_wallpaper_none">単色（なし）</string>
+    <string name="settings_wallpaper_item">テーマ %1$d</string>
+    <string name="settings_help_wallpaper">ホーム画面の背景画像を選択します。ダークモードとライトモードでそれぞれ別の壁紙を記憶し、ランチャー起動時に常に表示されます。「単色」を選ぶとテーマの背景色のみを使用します。</string>
 </resources>

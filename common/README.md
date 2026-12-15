@@ -12,7 +12,7 @@ O car-setting é o único app que grava as configurações. O launcher e os apps
 
 | Configuração | Chave em `launcher.json` | Onde é aplicada |
 |---|---|---|
-| Idioma (8: pt, en, es, fr, ru, ja, zh, hi; padrão en) | `language` | `Ui.applyLanguage`, em toda tela e no `SuiteApp` |
+| Idioma (8: pt, en, es, fr, ru, ja, zh, hi; padrão pt) | `language` | `Ui.applyLanguage`, em toda tela e no `SuiteApp` |
 | Cor do tema (14 temas, derivados em OKLCH) | `theme` | `Ui.applyTheme` + `ThemeInflater` / `ThemeDrawables` |
 | Fonte (Exo 2, Montserrat, Rajdhani, Outfit, Inter, Public Sans) | `font` | `Ui.regular/medium/semiBold` |
 | Ícones do dock (até 5 + Início e Apps fixos) | `dock_toggles` | `DockView` |

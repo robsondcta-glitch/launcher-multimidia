@@ -25,7 +25,9 @@ Tela inicial e gaveta de apps. **Não toca nada**: rádio, MP3, BT, telefone, EQ
 ## Tela inicial
 
 - Grade de 6 áreas (`HomeGrid`), com o módulo de cada área vindo de `LauncherConfig.homeLayout`. `HomeModuleViews` posiciona e ajusta cada módulo ao tamanho da área.
-- Módulos: Tocando agora, Relógio, Volume (`VolumeClient`/`MuteClient`, via `SettingFeature` tipo 14 na NWD ou fallback `AudioManager` no Android padrão), Ventoinha (lê `mcu_smart_fan_switch`), Bluetooth (`BtClient` na NWD ou `BluetoothAdapter` no Android padrão), Imagem (`HomeImage`, sem moldura), Velocidade e Dados do GPS (`GpsClient`, só com a tela aberta).
+- Fundo da tela inicial (`HomeWallpaper`): carrega automaticamente ao iniciar e ao voltar das configurações a imagem embutida correspondente ao modo escuro (`home_wallpaper_dark`) ou claro (`home_wallpaper_light`) ativo, ou mantém o fundo sólido do tema quando 0.
+- Módulos: Tocando agora, Relógio, Volume (`VolumeClient`/`MuteClient`, via `SettingFeature` tipo 14 na NWD ou fallback `AudioManager` no Android padrão), Ventoinha (lê `mcu_smart_fan_switch`), Bluetooth (`BtClient` na NWD ou `BluetoothAdapter` no Android padrão), Imagem (`HomeImage`, sem moldura; exibe PNG/WebP sem cortar ou o emblema vetorial da marca quando configurado sem foto), Velocidade e Dados do GPS (`GpsClient`, só com a tela aberta).
+- Abertura (`BootSplash`): na partida inicial do processo (ou com `--ez preview_boot true`), exibe tela cheia animada com a logo da marca configurada (`boot_logo`: Chevrolet, Volkswagen ou imagem personalizada de `K4811/`) por `boot_logo_seconds`; qualquer toque pula na hora.
 - Barra superior: dia/noite (`NwdSettings.headlightsOn`), voltímetro (`com.nwd.action.ACTION_QUERY_CAN_BATTERY_VOLTAGE` → `ACTION_CAN_BATTERY_VOLTAGE`, extra `extra_voltage_value` = volts × 10), indicador da fonte e botão de Wi-Fi (mostra estado ligado/conectado e abre os ajustes de Wi-Fi).
 - Apagar a tela: `com.nwd.action.ACTION_SET_BACKLIGHT_SWITCH` (`extra_backlight_switch`); `screen_off_after` liga isso por inatividade.
 - Recria a tela no `onResume` se idioma, tema ou fonte mudaram (`lookKey`).

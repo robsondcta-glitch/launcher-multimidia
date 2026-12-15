@@ -206,4 +206,26 @@
     <string name="settings_open_camera_hint">Open reverse, front or 360 camera view</string>
     <string name="settings_open_nav">Open navigation</string>
     <string name="settings_open_nav_hint">Launch the chosen GPS app (Google Maps, Waze…)</string>
+    <string name="settings_brand_section">Car brand &amp; Startup</string>
+    <string name="settings_boot_logo">Startup car logo</string>
+    <string name="settings_boot_logo_hint">Animated brand emblem shown when the head unit starts</string>
+    <string name="settings_boot_logo_off">Off</string>
+    <string name="settings_boot_logo_chevrolet">Chevrolet</string>
+    <string name="settings_boot_logo_volkswagen">Volkswagen</string>
+    <string name="settings_boot_logo_custom">Custom image (K4811/)</string>
+    <string name="settings_boot_logo_pick">Choose custom logo</string>
+    <string name="settings_boot_logo_duration">Logo duration</string>
+    <string name="settings_boot_logo_duration_hint">How long the startup logo stays on screen (tap to skip)</string>
+    <string name="settings_boot_logo_preview">Preview startup</string>
+    <string name="settings_boot_logo_preview_hint">Play the startup logo animation right now</string>
+    <string name="settings_brand_preset">Brand quick theme</string>
+    <string name="settings_brand_preset_hint">Applies the car brand\'s dashboard accent color and startup logo</string>
+    <string name="settings_wallpaper">Home background</string>
+    <string name="settings_wallpaper_hint_dark">Wallpapers for dark mode — saved automatically for every startup</string>
+    <string name="settings_wallpaper_hint_light">Wallpapers for light mode — saved automatically for every startup</string>
+    <string name="settings_wallpaper_mode_dark">Dark</string>
+    <string name="settings_wallpaper_mode_light">Light</string>
+    <string name="settings_wallpaper_none">Solid color</string>
+    <string name="settings_wallpaper_item">Theme %1$d</string>
+    <string name="settings_help_wallpaper">Picks the background wallpaper of the launcher home screen. Dark mode and light mode each remember their own wallpaper, and the chosen image stays saved whenever the launcher starts. Choose Solid color to use only the plain theme background.</string>
 </resources>

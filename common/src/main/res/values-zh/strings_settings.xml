@@ -206,4 +206,26 @@
     <string name="settings_open_camera_hint">查看倒车影像或 360 全景画面</string>
     <string name="settings_open_nav">打开导航</string>
     <string name="settings_open_nav_hint">启动所选导航应用（Google 地图、Waze 等）</string>
+    <string name="settings_brand_section">汽车品牌与开机画面</string>
+    <string name="settings_boot_logo">开机车标</string>
+    <string name="settings_boot_logo_hint">车机启动时显示的动态品牌车标</string>
+    <string name="settings_boot_logo_off">关闭</string>
+    <string name="settings_boot_logo_chevrolet">Chevrolet</string>
+    <string name="settings_boot_logo_volkswagen">Volkswagen</string>
+    <string name="settings_boot_logo_custom">自定义图片 (K4811/)</string>
+    <string name="settings_boot_logo_pick">选择车标图片</string>
+    <string name="settings_boot_logo_duration">车标显示时长</string>
+    <string name="settings_boot_logo_duration_hint">开机车标停留时间（点击屏幕可跳过）</string>
+    <string name="settings_boot_logo_preview">预览开机车标</string>
+    <string name="settings_boot_logo_preview_hint">立即播放开机车标动画</string>
+    <string name="settings_brand_preset">品牌快捷主题</string>
+    <string name="settings_brand_preset_hint">一键应用对应品牌的仪表配色与开机车标</string>
+    <string name="settings_wallpaper">桌面背景图片</string>
+    <string name="settings_wallpaper_hint_dark">深色模式壁纸 — 保存后每次启动桌面自动显示</string>
+    <string name="settings_wallpaper_hint_light">浅色模式壁纸 — 保存后每次启动桌面自动显示</string>
+    <string name="settings_wallpaper_mode_dark">深色</string>
+    <string name="settings_wallpaper_mode_light">浅色</string>
+    <string name="settings_wallpaper_none">纯色背景</string>
+    <string name="settings_wallpaper_item">主题 %1$d</string>
+    <string name="settings_help_wallpaper">选择桌面主页的背景壁纸。深色模式与浅色模式可分别保存各自的壁纸，每次启动桌面都会自动加载。选择“纯色背景”则仅使用主题底色。</string>
 </resources>

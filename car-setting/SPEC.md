@@ -17,8 +17,8 @@ Leia antes o [`AGENTS.md`](../AGENTS.md) e o [`common/SPEC.md`](../common/SPEC.m
 
 | Activity | Conteúdo |
 |---|---|
-| `SettingsActivity` | painéis numa coluna lateral: Principais (conexões Wi-Fi/Bluetooth/CarPlay-Auto, idioma, dia/noite, voltímetro, volume na tela, menu da borda, apagar a tela), Customizar (modo escuro, tema, fonte, atalhos para as duas telas abaixo), Assistências (app de navegação/Maps, abertura rápida, câmera de ré), Sistema (brilho, tela/som do Android, bipe, volume inicial, launcher padrão, barra da NWD, ajustes do Android, "Sobre"), Áudio (escondido), Avançado (só modo desenvolvedor, com senha) |
-| `HomeSettingsActivity` | mapa da tela inicial (`HomeMapView`): tocar no módulo e depois na área; escolher a imagem da pasta `K4811/` |
+| `SettingsActivity` | painéis numa coluna lateral: Principais (conexões Wi-Fi/Bluetooth/CarPlay-Auto, idioma, dia/noite, voltímetro, volume na tela, menu da borda, apagar a tela), Customizar (modo escuro, 20 temas, imagem de fundo clara/escura com grade de miniaturas, fonte, marca do carro/logo de abertura Chevrolet e Volkswagen com prévia, atalhos para as duas telas abaixo), Assistências (app de navegação/Maps, abertura rápida, câmera de ré), Sistema (brilho, tela/som do Android, bipe, volume inicial, launcher padrão, barra da NWD, ajustes do Android, "Sobre"), Áudio (escondido), Avançado (só modo desenvolvedor, com senha) |
+| `HomeSettingsActivity` | imagem de fundo da tela inicial (`WallpaperPickerDialog`) e mapa da tela inicial (`HomeMapView`): tocar no módulo e depois na área; escolher a imagem da pasta `K4811/` |
 | `DockSettingsActivity` | ícones do dock (até 5) e nome do Z-Link |
 | `AdvancedActivity` | região do rádio, freio de mão, ligar com qualquer tecla, props de áudio/microfone, menus da NWD, câmera 360 |
 | `DevPropsActivity` | lista e edita props do sistema, exporta para Download/ |
@@ -32,7 +32,7 @@ Leia antes o [`AGENTS.md`](../AGENTS.md) e o [`common/SPEC.md`](../common/SPEC.m
 | Props (`persist.*`) | `SystemProps.requestSet` + `PropRows` (confere em 1,5 s e mostra o comando adb se não aplicar) |
 | App de navegação | `Settings.System navigation_packagename/classname/appname` |
 
-UI das listas: `ui/OptionList` (linhas de toggle, escolha, stepper, ação), `ui/PropRows`, `ui/InputDialog`, `ui/ThemeSwatches`.
+UI das listas: `ui/OptionList` (linhas de toggle, escolha, stepper, ação), `ui/PropRows`, `ui/InputDialog`, `ui/ThemeSwatches`, `ui/WallpaperPickerDialog`.
 
 ## Regras
 

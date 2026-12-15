@@ -206,4 +206,26 @@
     <string name="settings_open_camera_hint">Показать камеру заднего вида или 360</string>
     <string name="settings_open_nav">Открыть навигацию</string>
     <string name="settings_open_nav_hint">Запустить выбранное GPS-приложение (Google Карты, Waze…)</string>
+    <string name="settings_brand_section">Марка авто и запуск</string>
+    <string name="settings_boot_logo">Логотип при запуске</string>
+    <string name="settings_boot_logo_hint">Анимированная эмблема марки при включении магнитолы</string>
+    <string name="settings_boot_logo_off">Выкл.</string>
+    <string name="settings_boot_logo_chevrolet">Chevrolet</string>
+    <string name="settings_boot_logo_volkswagen">Volkswagen</string>
+    <string name="settings_boot_logo_custom">Своё изображение (K4811/)</string>
+    <string name="settings_boot_logo_pick">Выбрать изображение логотипа</string>
+    <string name="settings_boot_logo_duration">Длительность логотипа</string>
+    <string name="settings_boot_logo_duration_hint">Время показа логотипа при запуске (коснитесь для пропуска)</string>
+    <string name="settings_boot_logo_preview">Проверить заставку</string>
+    <string name="settings_boot_logo_preview_hint">Показать анимацию логотипа прямо сейчас</string>
+    <string name="settings_brand_preset">Тема марки авто</string>
+    <string name="settings_brand_preset_hint">Применяет цвет подсветки салона и логотип марки</string>
+    <string name="settings_wallpaper">Фоновое изображение</string>
+    <string name="settings_wallpaper_hint_dark">Обои для тёмной темы — сохраняются при каждом запуске</string>
+    <string name="settings_wallpaper_hint_light">Обои для светлой темы — сохраняются при каждом запуске</string>
+    <string name="settings_wallpaper_mode_dark">Тёмная</string>
+    <string name="settings_wallpaper_mode_light">Светлая</string>
+    <string name="settings_wallpaper_none">Сплошной цвет</string>
+    <string name="settings_wallpaper_item">Тема %1$d</string>
+    <string name="settings_help_wallpaper">Выбор фонового изображения главного экрана. Для тёмного и светлого режимов сохраняется свой фон, который отображается при каждом запуске лаунчера. Выберите «Сплошной цвет», чтобы оставить обычный цвет темы.</string>
 </resources>

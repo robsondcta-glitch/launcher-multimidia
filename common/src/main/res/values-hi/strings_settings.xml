@@ -206,4 +206,26 @@
     <string name="settings_open_camera_hint">रिवर्स या 360 कैमरा देखें</string>
     <string name="settings_open_nav">नेविगेशन खोलें</string>
     <string name="settings_open_nav_hint">चुना गया GPS ऐप खोलें (Google Maps, Waze…)</string>
+    <string name="settings_brand_section">कार ब्रांड और स्टार्टअप</string>
+    <string name="settings_boot_logo">स्टार्टअप कार लोगो</string>
+    <string name="settings_boot_logo_hint">सिस्टम चालू होने पर दिखने वाला एनिमेटेड ब्रांड लोगो</string>
+    <string name="settings_boot_logo_off">बंद</string>
+    <string name="settings_boot_logo_chevrolet">Chevrolet</string>
+    <string name="settings_boot_logo_volkswagen">Volkswagen</string>
+    <string name="settings_boot_logo_custom">कस्टम चित्र (K4811/)</string>
+    <string name="settings_boot_logo_pick">लोगो चित्र चुनें</string>
+    <string name="settings_boot_logo_duration">लोगो अवधि</string>
+    <string name="settings_boot_logo_duration_hint">स्टार्टअप लोगो कितनी देर दिखे (स्किप करने के लिए टैप करें)</string>
+    <string name="settings_boot_logo_preview">स्टार्टअप पूर्वावलोकन</string>
+    <string name="settings_boot_logo_preview_hint">अभी लोगो एनिमेशन चलाकर देखें</string>
+    <string name="settings_brand_preset">ब्रांड क्विक थीम</string>
+    <string name="settings_brand_preset_hint">ब्रांड का डैशबोर्ड रंग और लोगो एक साथ लागू करें</string>
+    <string name="settings_wallpaper">होम बैकग्राउंड चित्र</string>
+    <string name="settings_wallpaper_hint_dark">डार्क मोड वॉलपेपर — हर बार लॉन्चर खुलने पर सेव रहता है</string>
+    <string name="settings_wallpaper_hint_light">लाइट मोड वॉलपेपर — हर बार लॉन्चर खुलने पर सेव रहता है</string>
+    <string name="settings_wallpaper_mode_dark">डार्क</string>
+    <string name="settings_wallpaper_mode_light">लाइट</string>
+    <string name="settings_wallpaper_none">सादा रंग</string>
+    <string name="settings_wallpaper_item">थीम %1$d</string>
+    <string name="settings_help_wallpaper">होम स्क्रीन के लिए बैकग्राउंड वॉलपेपर चुनें। डार्क और लाइट मोड दोनों के लिए अलग वॉलपेपर सेव रहता है और लॉन्चर शुरू होने पर हमेशा दिखता है। केवल थीम का रंग रखने के लिए सादा रंग चुनें।</string>
 </resources>

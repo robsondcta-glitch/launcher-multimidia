@@ -22,9 +22,9 @@ public final class ThemeSwatches extends LinearLayout {
         void onPick(int theme);
     }
 
-    private static final int WIDTH_DP = 64;
-    private static final int HEIGHT_DP = 40;
-    private static final int GAP_DP = 10;
+    private static final int WIDTH_DP = 44;
+    private static final int HEIGHT_DP = 38;
+    private static final int GAP_DP = 8;
 
     public ThemeSwatches(Context context, int selected, OnPick onPick) {
         super(context);

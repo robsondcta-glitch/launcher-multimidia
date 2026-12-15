@@ -36,6 +36,7 @@ import com.k4811.common.bt.BtClient;
 import com.k4811.common.home.GpsClient;
 import com.k4811.common.home.HomeGrid;
 import com.k4811.common.home.HomeImage;
+import com.k4811.common.home.HomeWallpaper;
 import com.k4811.launcher.home.HomeModuleViews;
 import com.k4811.launcher.home.HomeSession;
 import com.k4811.common.config.LauncherConfig;
@@ -52,6 +53,8 @@ import com.k4811.common.radio.StationArt;
 import com.k4811.common.system.ExternalApps;
 import com.k4811.common.system.NwdSettings;
 import com.k4811.common.system.SystemProps;
+import com.k4811.common.ui.BootSplash;
+import com.k4811.common.ui.CarLogoView;
 import com.k4811.common.ui.IconView;
 import com.k4811.common.ui.Touch;
 import com.k4811.common.ui.Ui;
@@ -160,7 +163,12 @@ public class HomeActivity extends Activity {
     private final ExecutorService artLoader = Executors.newSingleThreadExecutor();
     /** Image module: picture version (path, date and size) and slot on screen, to reload only on change. */
     private long imageStamp = -1;
+    private int imageBrandShown = -1;
     private HomeGrid.Slot imageSlot;
+    private ImageView wallpaperView;
+    private String wallpaperShownKey;
+    private int wallpaperGen;
+    private static boolean bootSplashShown;
     private View cardCall;
     private TextView callState;
     private TextView callName;
@@ -365,6 +373,22 @@ public class HomeActivity extends Activity {
 
         handler.postDelayed(this::checkDefaultLauncher, 800);
         Touch.install(findViewById(android.R.id.content));
+        if (!waitingForConfig) {
+            boolean preview = getIntent() != null && getIntent().getBooleanExtra("preview_boot", false);
+            if (!bootSplashShown || preview) {
+                bootSplashShown = true;
+                BootSplash.showIfConfigured(this);
+            }
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra("preview_boot", false)) {
+            BootSplash.showIfConfigured(this);
+        }
     }
 
     private void bindViews() {
@@ -383,6 +407,7 @@ public class HomeActivity extends Activity {
             .setOnClickListener(v -> setScreenOn(false));
         screenOffOverlay = findViewById(R.id.screen_off_overlay);
         screenOffOverlay.setOnClickListener(v -> setScreenOn(true));
+        wallpaperView = (ImageView) findViewById(R.id.home_wallpaper);
 
         clockTime = text(R.id.clock_time);
         clockDate = text(R.id.clock_date);
@@ -495,6 +520,7 @@ public class HomeActivity extends Activity {
 
     /** Settings screen options: home modules and voltmeter. */
     private void applyPrefs() {
+        renderWallpaper();
         modules.apply(LauncherConfig.homeLayout(this));
         if (snap != null) render(snap);
         renderImage();
@@ -761,30 +787,85 @@ public class HomeActivity extends Activity {
         }
     }
 
-    /** Image module: (re)loads the chosen picture when it changed or the module moved to another slot. */
+    /** Background wallpaper chosen for the active dark or light mode. */
+    private void renderWallpaper() {
+        if (wallpaperView == null) return;
+        final boolean dark = LauncherConfig.darkMode(this);
+        final int index = HomeWallpaper.current(this);
+        final String key = (dark ? "d:" : "l:") + index;
+        if (key.equals(wallpaperShownKey)) return;
+        wallpaperShownKey = key;
+        final int gen = ++wallpaperGen;
+        if (index <= 0) {
+            wallpaperView.setImageDrawable(null);
+            wallpaperView.setVisibility(View.GONE);
+            return;
+        }
+        final int w = wallpaperView.getWidth() > 0 ? wallpaperView.getWidth() : Math.round(Ui.dp(this, Ui.DESIGN_WIDTH));
+        final int h = wallpaperView.getHeight() > 0 ? wallpaperView.getHeight() : Math.round(Ui.dp(this, Ui.DESIGN_HEIGHT));
+        try {
+            artLoader.execute(() -> {
+                final Bitmap bmp = HomeWallpaper.load(getApplicationContext(), dark, index, w, h);
+                handler.post(() -> {
+                    if (isFinishing() || gen != wallpaperGen) return;
+                    if (bmp != null) {
+                        wallpaperView.setImageBitmap(bmp);
+                        wallpaperView.setVisibility(View.VISIBLE);
+                    } else {
+                        wallpaperView.setImageDrawable(null);
+                        wallpaperView.setVisibility(View.GONE);
+                    }
+                });
+            });
+        } catch (Exception ignored) {
+            // Executor already shut down (screen leaving).
+        }
+    }
+
+    /** Image module: (re)loads the chosen picture, or displays the car brand emblem if configured. */
     private void renderImage() {
         HomeGrid.Slot slot = modules.slotOf(HomeGrid.Module.IMAGE);
         if (slot == null) return;
         File f = HomeImage.file(this);
+        if (f == null && LauncherConfig.bootLogo(this) == LauncherConfig.BOOT_LOGO_CUSTOM) {
+            String custom = LauncherConfig.bootLogoImage(this);
+            if (custom != null) f = new File(custom);
+        }
+        int brand = LauncherConfig.bootLogo(this);
         long stamp = f != null && f.isFile()
             ? (f.getPath().hashCode() * 31L + f.lastModified()) * 31 + f.length() : 0;
-        if (stamp == imageStamp && slot == imageSlot) return;
+        if (stamp == imageStamp && slot == imageSlot && brand == imageBrandShown) return;
         imageStamp = stamp;
         imageSlot = slot;
+        imageBrandShown = brand;
         ImageView view = (ImageView) findViewById(R.id.image_view);
+        CarLogoView brandView = (CarLogoView) findViewById(R.id.image_brand_logo);
         View empty = findViewById(R.id.image_empty);
+        HomeGrid.Frame frame = modules.frame(slot);
         if (stamp == 0) {
             view.setImageDrawable(null);
             view.setVisibility(View.GONE);
-            empty.setVisibility(View.VISIBLE);
+            if (brand == LauncherConfig.BOOT_LOGO_CHEVROLET || brand == LauncherConfig.BOOT_LOGO_VOLKSWAGEN) {
+                brandView.setBrand(brand);
+                brandView.setShowWordmark(frame.size != HomeGrid.Size.SMALL);
+                brandView.setVisibility(View.VISIBLE);
+                empty.setVisibility(View.GONE);
+            } else {
+                brandView.setVisibility(View.GONE);
+                empty.setVisibility(View.VISIBLE);
+            }
             return;
         }
-        HomeGrid.Frame frame = modules.frame(slot);
+        brandView.setVisibility(View.GONE);
+        String lower = f.getName().toLowerCase(Locale.US);
+        boolean keepTransparency = lower.endsWith(".png") || lower.endsWith(".webp");
+        view.setScaleType(keepTransparency ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
         int width = Math.round(Ui.dp(this, frame.width));
         int height = Math.round(Ui.dp(this, frame.height));
+        final File targetFile = f;
         try {
             artLoader.execute(() -> {
-                Bitmap bmp = HomeImage.load(f, width, height);
+                Bitmap bmp = HomeImage.load(targetFile, width, height);
                 handler.post(() -> {
                     if (isFinishing() || stamp != imageStamp) return;
                     view.setImageBitmap(bmp);
