@@ -14,7 +14,7 @@ Leia antes o [`AGENTS.md`](../AGENTS.md) e o [`common/SPEC.md`](../common/SPEC.m
 
 Equalizador, loudness, fader/balanço (site pad), canais (nível, mudo, fase, atraso). Dois caminhos de áudio, escolhidos por `EqController` (auto, forçar MCU ou forçar ARM):
 
-- **MCU:** `SettingClient` (AIDL `SettingFeature`): `setAudioParam` (5 predefinição, 12 fader, 13 balanço, 17 loudness) e `setDspAudio` (bandas).
+- **MCU:** `SettingClient` (AIDL `SettingFeature`): `setAudioParam` (5 predefinição, 12 fader, 13 balanço, 17 loudness) e `setDspAudio` (bandas). Quando a central não possui `SettingService` nem DSP ARM (Android padrão / emulador), usa fallback automático via `AndroidAudioFx` (`Equalizer` + `LoudnessEnhancer` na sessão global 0).
 - **DSP ARM** (AK7604/AK7735/DTS): `eq/ArmDsp` + `eq/DspFrames` (frames binários), arquivos de predefinição em `<config>/app/…`.
 
 ## Componentes

@@ -216,15 +216,15 @@ public class EqActivity extends Activity {
         bandTops.clear();
         bandBottoms.clear();
         bandSliders.clear();
-        int width = s.isArm() ? 48 : 96;
+        int width = dp(s.isArm() ? 48 : 96);
         for (int i = 0; i < count; i++) {
             final int band = i;
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT);
-            lp.leftMargin = 4;
-            lp.rightMargin = 4;
+            lp.leftMargin = dp(4);
+            lp.rightMargin = dp(4);
             col.setLayoutParams(lp);
 
             // The slider has a fixed, shorter height; the labels above and below take the rest of
@@ -249,9 +249,9 @@ public class EqActivity extends Activity {
             });
             slider.setListener(v -> moveBand(band, v));
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(Ui.dp(this, SLIDER_HEIGHT_DP)));
-            slp.topMargin = 6;
-            slp.bottomMargin = 6;
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(SLIDER_HEIGHT_DP));
+            slp.topMargin = dp(6);
+            slp.bottomMargin = dp(6);
             col.addView(slider, slp);
 
             TextView bottom = new TextView(this);
@@ -303,7 +303,7 @@ public class EqActivity extends Activity {
         reset.setOnClickListener(v -> controller.resetChannels());
         LinearLayout.LayoutParams resetLp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        resetLp.rightMargin = 12;
+        resetLp.rightMargin = dp(12);
         channelsRow.addView(reset, resetLp);
 
         for (int i = 0; i < EqModel.Speaker.COUNT; i++) {
@@ -312,9 +312,9 @@ public class EqActivity extends Activity {
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER_HORIZONTAL);
             ThemeDrawables.setBackground(card, R.drawable.pill);
-            card.setPadding(10, 10, 10, 10);
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(150, ViewGroup.LayoutParams.MATCH_PARENT);
-            clp.rightMargin = 10;
+            card.setPadding(dp(10), dp(10), dp(10), dp(10));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.MATCH_PARENT);
+            clp.rightMargin = dp(10);
             card.setLayoutParams(clp);
 
             ChannelViews cv = new ChannelViews();
@@ -501,10 +501,10 @@ public class EqActivity extends Activity {
         tv.setTextSize(16);
         tv.setGravity(Gravity.CENTER);
         ThemeDrawables.setBackground(tv, R.drawable.pill);
-        tv.setPadding(18, 12, 18, 12);
+        tv.setPadding(dp(18), dp(12), dp(18), dp(12));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = 8;
+        lp.rightMargin = dp(8);
         tv.setLayoutParams(lp);
         return tv;
     }
@@ -515,14 +515,18 @@ public class EqActivity extends Activity {
         tv.setText(text);
         tv.setTextColor(color);
         tv.setTextSize(size);
-        tv.setPadding(0, 4, 0, 4);
+        tv.setPadding(0, dp(4), 0, dp(4));
         return tv;
     }
 
-    private View spacer(int dp) {
-        View v = new View(this);
-        v.setLayoutParams(new LinearLayout.LayoutParams(dp, dp));
-        return v;
+    private View spacer(int v) {
+        View s = new View(this);
+        s.setLayoutParams(new LinearLayout.LayoutParams(dp(v), dp(v)));
+        return s;
+    }
+
+    private int dp(float v) {
+        return Math.round(Ui.dp(this, v));
     }
 
     private static String signed(int v) {

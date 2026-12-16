@@ -36,20 +36,29 @@ public final class HomeImage {
     private static final String[] EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"};
     private static final int MAX_DEPTH = 3;
 
-    /** The {@code K4811} folders searched: NWD internal storage, then Android internal storage. */
+    /** The {@code K4811} folders searched: NWD internal storage (when accessible), then Android internal storage. */
     public static List<File> roots() {
         Set<String> seen = new LinkedHashSet<>();
         List<File> out = new ArrayList<>();
         String internal = SystemProps.get(PROP_INTERNAL_PATH, "");
+        File nwdBase = new File(internal.isEmpty() ? DEFAULT_INTERNAL_PATH : internal);
         File ext = Environment.getExternalStorageDirectory();
-        File[] candidates = {
-            new File(internal.isEmpty() ? DEFAULT_INTERNAL_PATH : internal, FOLDER),
-            ext == null ? null : new File(ext, FOLDER),
-        };
+        boolean nwdReadable = nwdBase.isDirectory() && nwdBase.canRead();
+        File nwdDir = new File(nwdBase, FOLDER);
+        File extDir = ext == null ? null : new File(ext, FOLDER);
+        File[] candidates = nwdReadable
+            ? new File[]{nwdDir, extDir}
+            : new File[]{extDir, nwdDir};
         for (File dir : candidates) {
             if (dir != null && seen.add(canonical(dir))) out.add(dir);
         }
         return out;
+    }
+
+    /** Primary folder shown to the user when no images were copied yet. */
+    public static File preferredRoot() {
+        List<File> r = roots();
+        return r.isEmpty() ? new File("/sdcard/" + FOLDER) : r.get(0);
     }
 
     /** Every image under the roots, sorted by name. Does I/O: call off the main thread. */

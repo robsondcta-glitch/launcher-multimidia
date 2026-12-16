@@ -245,6 +245,10 @@ public class HomeSettingsActivity extends Activity {
         buttons.setPadding(0, dp(16), 0, 0);
         panel.addView(buttons, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT));
+        addDialogButton(buttons, getString(R.string.settings_wallpaper), () -> {
+            d.dismiss();
+            dialog = WallpaperPickerDialog.show(this, loader, () -> list.renderAll());
+        });
         addDialogButton(buttons, getString(R.string.settings_home_cancel), d::dismiss);
         show(d);
 
@@ -255,7 +259,7 @@ public class HomeSettingsActivity extends Activity {
                 if (dialog != d) return;
                 if (files.isEmpty()) {
                     TextView empty = new TextView(this);
-                    empty.setText(getString(R.string.settings_home_images_empty, HomeImage.roots().get(0)));
+                    empty.setText(getString(R.string.settings_home_images_empty, HomeImage.preferredRoot()));
                     empty.setTextColor(Ui.TEXT_SOFT);
                     empty.setTextSize(20);
                     empty.setPadding(0, dp(24), 0, dp(24));

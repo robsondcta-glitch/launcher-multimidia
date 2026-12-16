@@ -45,6 +45,8 @@ public class DockView extends LinearLayout {
         MAPS("maps", R.string.home_dock_maps, R.string.home_dock_maps_title, IconView.Icon.NAVIGATION, true, null),
         SPOTIFY("spotify", R.string.home_dock_spotify, R.string.home_dock_spotify_title, IconView.Icon.SPOTIFY, true, null),
         YOUTUBE("youtube", R.string.home_dock_youtube, R.string.home_dock_youtube_title, IconView.Icon.YOUTUBE, true, null),
+        YOUTUBE_MUSIC("yt_music", R.string.home_dock_yt_music, R.string.home_dock_yt_music_title,
+            IconView.Icon.YOUTUBE_MUSIC, true, null),
         APPS("apps", R.string.home_dock_apps, R.string.home_dock_apps_title, IconView.Icon.APPS, false, null);
 
         /** Id gravado em launcher.json (dock_toggles). */
@@ -100,7 +102,7 @@ public class DockView extends LinearLayout {
         /** Item that opens a head-unit or third-party app instead of one of our screens. */
         public boolean isExternal() {
             return this == AUX || this == CAMERA_360 || this == VIDEO || this == ZLINK
-                || this == MAPS || this == SPOTIFY || this == YOUTUBE;
+                || this == MAPS || this == SPOTIFY || this == YOUTUBE || this == YOUTUBE_MUSIC;
         }
 
         /** false if the item's app or hardware doesn't exist on this head unit (hidden from dock and Settings). */
@@ -116,6 +118,7 @@ public class DockView extends LinearLayout {
                 case MAPS:
                 case SPOTIFY:
                 case YOUTUBE:
+                case YOUTUBE_MUSIC:
                     return true;
                 case RADIO:
                     return ExternalApps.resolveRadioPackage(c) != null;

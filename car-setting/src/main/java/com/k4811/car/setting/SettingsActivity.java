@@ -415,8 +415,7 @@ public class SettingsActivity extends Activity {
             handler.post(() -> {
                 if (isFinishing()) return;
                 if (files.isEmpty()) {
-                    List<File> roots = HomeImage.roots();
-                    String where = roots.isEmpty() ? "K4811/" : roots.get(roots.size() - 1).getAbsolutePath();
+                    String where = HomeImage.preferredRoot().getAbsolutePath();
                     Toast.makeText(this, getString(R.string.settings_home_images_empty, where),
                         Toast.LENGTH_LONG).show();
                     return;

@@ -128,4 +128,6 @@
     <string name="home_dock_spotify_title">Spotify</string>
     <string name="home_dock_youtube">YOUTUBE</string>
     <string name="home_dock_youtube_title">YouTube</string>
+    <string name="home_dock_yt_music">YT MUSIC</string>
+    <string name="home_dock_yt_music_title">YouTube Music</string>
 </resources>

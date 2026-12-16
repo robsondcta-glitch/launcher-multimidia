@@ -20,7 +20,7 @@ public class IconView extends View {
         MENU, DIAG, POWER, EXIT, RADIO, CHEVRON_LEFT, CHEVRON_RIGHT, SKIP_PREV, SKIP_NEXT, KEYBOARD,
         MUSIC, BLUETOOTH, EQUALIZER, PLAY, PAUSE, PHONE, APPS, FAN, SETTINGS, HOME, BATTERY, VOLUME, VOLUME_MUTE, SCREEN_OFF, PLUS, MINUS,
         AUX, CAMERA_360, VIDEO, PHONE_LINK, CARPLAY, ANDROID_AUTO,
-        WIFI, WIFI_OFF, NAVIGATION, SPOTIFY, YOUTUBE,
+        WIFI, WIFI_OFF, NAVIGATION, SPOTIFY, YOUTUBE, YOUTUBE_MUSIC,
         STEREO, TOWER_FAR, SUN, MOON, HELP
     }
 
@@ -444,6 +444,14 @@ public class IconView extends View {
                 path.lineTo(15.8f, 12f);
                 path.close();
                 c.drawPath(path, fill);
+                break;
+            case YOUTUBE_MUSIC:
+                // Disc ring with inner track ring and central play triangle.
+                c.drawCircle(12, 12, 9.5f, stroke);
+                stroke.setStrokeWidth(1.4f);
+                c.drawCircle(12, 12, 5.5f, stroke);
+                stroke.setStrokeWidth(2f);
+                triangle(c, 10.3f, 9.4f, 10.3f, 14.6f, 14.9f, 12f);
                 break;
             case FAN:
                 c.drawCircle(12, 12, 2.2f, fill);

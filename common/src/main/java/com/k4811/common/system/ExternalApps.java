@@ -33,6 +33,8 @@ public final class ExternalApps {
     public static final String PKG_FACTORY = "com.nwd.factory.setting";
     /** Z-Link: wired/wireless CarPlay and Android Auto on NWD units. */
     public static final String PKG_ZLINK = "com.zjinnova.zlink";
+    public static final String PKG_ZLINK5 = "com.zjinnova.zlink5";
+    public static final String PKG_ANDROID_AUTO = "com.google.android.projection.gearhead";
 
     private static final String ACTION_BT_SERVICE = "com.bt.ACTION_START_SERVICE";
 
@@ -54,16 +56,17 @@ public final class ExternalApps {
 
     private static final String[] EQ_FALLBACKS = {
         "com.ts.main.eq", "com.syu.eq", "com.xyauto.eq", "com.autochips.eq",
-        "com.hzbhd.eq", "com.android.musicfx"
+        "com.hzbhd.eq"
     };
 
     private static final String[] CARPLAY_PACKAGES = {
-        PKG_ZLINK,
-        "com.dingwei.tlink", "com.thunk.tlink", "com.carlink.tlink",
+        PKG_ZLINK, PKG_ZLINK5,
+        "com.dingwei.tlink", "com.thunk.tlink", "com.carlink.tlink", "com.zjinnova.tlink",
         "com.suding.speedplay", "com.carletter.car",
-        "cn.manstep.phonemirrorBox", "com.syu.carlink", "com.ts.carplay",
-        "com.baony.avm.carplay", "gb.xxy.hr",
-        "com.google.android.projection.gearhead"
+        "cn.manstep.phonemirrorBox", "com.carlinkit.autokit",
+        "com.syu.carlink", "com.ts.carplay",
+        "com.baony.avm.carplay", "net.easyconn", "gb.xxy.hr",
+        PKG_ANDROID_AUTO
     };
 
     private static final String[] CAMERA_PACKAGES = {
@@ -94,8 +97,14 @@ public final class ExternalApps {
 
     private static final String[] YOUTUBE_PACKAGES = {
         "com.google.android.youtube", "com.teamsmart.videomanager.tv",
-        "app.revanced.android.youtube", "com.google.android.youtube.tv",
-        "com.google.android.apps.youtube.music"
+        "app.revanced.android.youtube", "com.google.android.youtube.tv"
+    };
+
+    private static final String[] YT_MUSIC_PACKAGES = {
+        "com.google.android.apps.youtube.music",
+        "app.revanced.android.apps.youtube.music",
+        "com.vanced.android.apps.youtube.music",
+        "com.zionhuang.music", "it.vfsfitvnm.vimusic"
     };
 
     private static final String HOME_HORIZONTAL = ".home_horizontalActivity";
@@ -128,6 +137,26 @@ public final class ExternalApps {
             if (installed(c, p)) return p;
         }
         return null;
+    }
+
+    public static String firstLaunchable(Context c, String... pkgs) {
+        PackageManager pm = c.getPackageManager();
+        for (String p : pkgs) {
+            if (installed(c, p)) {
+                try {
+                    if (pm.getLaunchIntentForPackage(p) != null) return p;
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean launchFirstInstalled(Context c, String... pkgs) {
+        for (String p : pkgs) {
+            if (installed(c, p) && launchPackage(c, p)) return true;
+        }
+        return false;
     }
 
     public static boolean hasNwdRadioService(Context c) {
@@ -180,6 +209,10 @@ public final class ExternalApps {
         return firstInstalled(c, YOUTUBE_PACKAGES) != null;
     }
 
+    public static boolean hasYoutubeMusic(Context c) {
+        return firstInstalled(c, YT_MUSIC_PACKAGES) != null;
+    }
+
     public static String resolveRadioPackage(Context c) {
         if (hasNwdRadioService(c) && installed(c, Apps.RADIO)) return Apps.RADIO;
         String nativeRadio = firstInstalled(c, RADIO_FALLBACKS);
@@ -219,20 +252,29 @@ public final class ExternalApps {
         openBluetoothSettings(c);
     }
 
+    public static String resolveEqPackage(Context c) {
+        if (NwdSettings.isInstalled(c) && installed(c, Apps.EQ)) return Apps.EQ;
+        String nativeEq = firstLaunchable(c, EQ_FALLBACKS);
+        if (nativeEq != null) return nativeEq;
+        return installed(c, Apps.EQ) ? Apps.EQ : null;
+    }
+
     public static void openEq(Context c) {
-        if (NwdSettings.isInstalled(c) && installed(c, Apps.EQ) && launchPackage(c, Apps.EQ)) return;
-        String nativeEq = firstInstalled(c, EQ_FALLBACKS);
-        if (nativeEq != null && launchPackage(c, nativeEq)) return;
-        try {
-            Intent fx = new Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL);
-            fx.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (fx.resolveActivity(c.getPackageManager()) != null) {
-                c.startActivity(fx);
-                return;
+        String pkg = resolveEqPackage(c);
+        if (pkg != null && launchPackage(c, pkg)) return;
+        if (c instanceof Activity) {
+            try {
+                Intent fx = new Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL);
+                fx.putExtra(AudioEffect.EXTRA_PACKAGE_NAME, c.getPackageName());
+                fx.putExtra(AudioEffect.EXTRA_AUDIO_SESSION, 0);
+                fx.putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC);
+                if (fx.resolveActivity(c.getPackageManager()) != null) {
+                    ((Activity) c).startActivityForResult(fx, 0);
+                    return;
+                }
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {
         }
-        if (installed(c, Apps.EQ) && launchPackage(c, Apps.EQ)) return;
         openSoundSettings(c);
     }
 
@@ -261,9 +303,37 @@ public final class ExternalApps {
             open(c, PKG_ZLINK, ZLINK_MAIN);
             return;
         }
-        String pkg = firstInstalled(c, CARPLAY_PACKAGES);
-        if (pkg != null && launchPackage(c, pkg)) return;
+        for (String pkg : CARPLAY_PACKAGES) {
+            if (!installed(c, pkg)) continue;
+            if (launchPackage(c, pkg)) return;
+            if (PKG_ANDROID_AUTO.equals(pkg) && openAndroidAuto(c)) return;
+        }
         Toast.makeText(c, c.getString(R.string.screen_app_missing, "CarPlay / Android Auto"), Toast.LENGTH_LONG).show();
+    }
+
+    /**
+     * Android Auto on Android 10+ disables its LAUNCHER icon by default; fall back to its exported
+     * phone-screen or connection settings activities.
+     */
+    private static boolean openAndroidAuto(Context c) {
+        String[] actions = {
+            "com.google.android.projection.gearhead.SETTINGS",
+            Intent.ACTION_APPLICATION_PREFERENCES,
+            "com.google.android.gearhead.LAUNCH_ANDROID_AUTO_PHONE"
+        };
+        for (String action : actions) {
+            try {
+                Intent i = new Intent(action);
+                i.setPackage(PKG_ANDROID_AUTO);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (i.resolveActivity(c.getPackageManager()) != null) {
+                    c.startActivity(i);
+                    return true;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
     }
 
     /**
@@ -323,17 +393,21 @@ public final class ExternalApps {
     }
 
     public static void openSpotify(Context c) {
-        String pkg = firstInstalled(c, SPOTIFY_PACKAGES);
-        if (pkg != null && launchPackage(c, pkg)) return;
+        if (launchFirstInstalled(c, SPOTIFY_PACKAGES)) return;
         if (openUrl(c, "https://open.spotify.com")) return;
         Toast.makeText(c, c.getString(R.string.screen_app_missing, "Spotify"), Toast.LENGTH_LONG).show();
     }
 
     public static void openYoutube(Context c) {
-        String pkg = firstInstalled(c, YOUTUBE_PACKAGES);
-        if (pkg != null && launchPackage(c, pkg)) return;
+        if (launchFirstInstalled(c, YOUTUBE_PACKAGES)) return;
         if (openUrl(c, "https://m.youtube.com")) return;
         Toast.makeText(c, c.getString(R.string.screen_app_missing, "YouTube"), Toast.LENGTH_LONG).show();
+    }
+
+    public static void openYoutubeMusic(Context c) {
+        if (launchFirstInstalled(c, YT_MUSIC_PACKAGES)) return;
+        if (openUrl(c, "https://music.youtube.com")) return;
+        Toast.makeText(c, c.getString(R.string.screen_app_missing, "YouTube Music"), Toast.LENGTH_LONG).show();
     }
 
     public static void openWifiSettings(Context c) {

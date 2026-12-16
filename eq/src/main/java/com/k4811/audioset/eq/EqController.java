@@ -1,8 +1,8 @@
 package com.k4811.audioset.eq;
 
 import com.k4811.common.eq.SettingClient;
-
 import com.k4811.common.eq.EqModel;
+import com.k4811.common.system.NwdSettings;
 
 import android.content.Context;
 import android.os.Handler;
@@ -41,6 +41,7 @@ public final class EqController {
     private final EqStore store;
     private final ArmDsp arm;
     private final SettingClient mcu;
+    private final AndroidAudioFx androidFx;
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.US);
 
     private final EqModel.State state = new EqModel.State();
@@ -59,6 +60,7 @@ public final class EqController {
         this.context = context.getApplicationContext();
         this.store = new EqStore(this.context);
         this.arm = new ArmDsp(this::appendLog);
+        this.androidFx = new AndroidAudioFx(this::appendLog);
         this.mcu = new SettingClient(this.context, new SettingClient.Callbacks() {
             @Override
             public void log(String msg) {
@@ -67,7 +69,11 @@ public final class EqController {
 
             @Override
             public void onConnection(EqModel.Connection connection) {
-                state.mcuConnection = connection;
+                if (connection == EqModel.Connection.NOT_FOUND && androidFx.available()) {
+                    state.mcuConnection = EqModel.Connection.CONNECTED;
+                } else {
+                    state.mcuConnection = connection;
+                }
                 publish();
             }
 
@@ -150,6 +156,11 @@ public final class EqController {
                 } catch (Exception ignored) {
                 }
                 state.mcuMax = max;
+                if (!NwdSettings.isInstalled(context) && !info.hasArmDsp() && androidFx.init()) {
+                    state.mcuConnection = EqModel.Connection.CONNECTED;
+                    androidFx.applyBands(state.mcuBands, state.mcuMax);
+                    androidFx.applyLoudness(state.loudness);
+                }
             }
             backendKnown = true;
             publish();
@@ -162,6 +173,7 @@ public final class EqController {
         released = true;
         listener = null;
         mcu.release();
+        androidFx.release();
         worker.shutdown();
     }
 
@@ -181,6 +193,10 @@ public final class EqController {
             state.preset = preset;
             if (bands != null) state.mcuBands = bands;
             persistAndPublish();
+            if (androidFx.available() && mcu.feature() == null) {
+                worker.execute(() -> androidFx.applyBands(state.mcuBands, state.mcuMax));
+                return;
+            }
             mcuCall("setAudioParam(5, " + preset.mcuCode + ")", f ->
                 f.setAudioParam(SettingClient.AUDIO_EQ_PRESET, preset.mcuCode));
             if (preset == EqModel.Preset.CUSTOM && bands != null) {
@@ -201,6 +217,10 @@ public final class EqController {
         state.preset = EqModel.Preset.CUSTOM;
         store.saveMcuCustom(state.mcuBands);
         persistAndPublish();
+        if (androidFx.available() && mcu.feature() == null) {
+            worker.execute(() -> androidFx.applyBands(state.mcuBands, state.mcuMax));
+            return;
+        }
         mcuCall("setDspAudio(" + EqModel.dspType(band) + ", " + v + ")", f ->
             f.setDspAudio((byte) EqModel.dspType(band), (byte) v));
     }
@@ -225,6 +245,8 @@ public final class EqController {
         persistAndPublish();
         if (state.isArm()) {
             armSend(DspFrames.loudness(on), false);
+        } else if (androidFx.available() && mcu.feature() == null) {
+            worker.execute(() -> androidFx.applyLoudness(on));
         } else {
             mcuCall("setAudioParam(17, " + (on ? 1 : 0) + ")", f ->
                 f.setAudioParam(SettingClient.AUDIO_LOUDNESS, on ? 1 : 0));
@@ -300,7 +322,7 @@ public final class EqController {
 
     private void maybeBootReapply() {
         if (bootDone == null || !backendKnown) return;
-        if (!state.isArm() && mcu.feature() == null) return; // espera o SettingService
+        if (!state.isArm() && mcu.feature() == null && !androidFx.available()) return; // espera o SettingService
         final boolean apply = state.isArm() || state.applyOnBoot;
         final Runnable done = bootDone;
         bootDone = null;
@@ -331,6 +353,11 @@ public final class EqController {
             armSend(DspFrames.loudness(state.loudness), false);
             armSend(DspFrames.site(state.fader, state.balance), false);
             reapplyChannels();
+        } else if (androidFx.available() && mcu.feature() == null) {
+            worker.execute(() -> {
+                androidFx.applyBands(state.mcuBands, state.mcuMax);
+                androidFx.applyLoudness(state.loudness);
+            });
         } else {
             final EqModel.Preset p = state.preset;
             mcuCall("setAudioParam(5, " + p.mcuCode + ")", f ->
@@ -370,14 +397,17 @@ public final class EqController {
     public void setMcuBands(int[] values) {
         boolean changed = state.preset != EqModel.Preset.CUSTOM;
         int[] next = state.mcuBands.clone();
+        boolean useAndroidFx = androidFx.available() && mcu.feature() == null;
         for (int i = 0; i < next.length && i < values.length; i++) {
             int v = clamp(values[i], 0, state.mcuMax);
             if (next[i] != v) {
                 next[i] = v;
                 changed = true;
-                final int band = i;
-                mcuCall("setDspAudio(" + EqModel.dspType(band) + ", " + v + ")", f ->
-                    f.setDspAudio((byte) EqModel.dspType(band), (byte) v));
+                if (!useAndroidFx) {
+                    final int band = i;
+                    mcuCall("setDspAudio(" + EqModel.dspType(band) + ", " + v + ")", f ->
+                        f.setDspAudio((byte) EqModel.dspType(band), (byte) v));
+                }
             }
         }
         if (!changed) return;
@@ -385,6 +415,9 @@ public final class EqController {
         state.preset = EqModel.Preset.CUSTOM;
         store.saveMcuCustom(state.mcuBands);
         persistAndPublish();
+        if (useAndroidFx) {
+            worker.execute(() -> androidFx.applyBands(state.mcuBands, state.mcuMax));
+        }
     }
 
     /** Several DSP bands at once, like {@link #setMcuBands}. */

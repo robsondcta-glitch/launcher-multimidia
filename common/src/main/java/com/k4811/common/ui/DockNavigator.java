@@ -117,6 +117,10 @@ public final class DockNavigator {
                 ExternalApps.openYoutube(from);
                 finishNonLauncher(from);
                 return;
+            case YOUTUBE_MUSIC:
+                ExternalApps.openYoutubeMusic(from);
+                finishNonLauncher(from);
+                return;
             case RADIO: {
                 String radioPkg = ExternalApps.resolveRadioPackage(from);
                 if (radioPkg != null) {
@@ -158,9 +162,10 @@ public final class DockNavigator {
                 finishNonLauncher(from);
                 return;
             }
-            case EQ:
-                if (com.k4811.common.system.NwdSettings.isInstalled(from) && target.pkg != null) {
-                    Intent eq = from.getPackageManager().getLaunchIntentForPackage(target.pkg);
+            case EQ: {
+                String eqPkg = ExternalApps.resolveEqPackage(from);
+                if (eqPkg != null) {
+                    Intent eq = from.getPackageManager().getLaunchIntentForPackage(eqPkg);
                     if (eq != null) {
                         eq.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         switchTo(from, eq, R.anim.screen_swap_in, R.anim.screen_swap_out);
@@ -170,6 +175,7 @@ public final class DockNavigator {
                 ExternalApps.openEq(from);
                 finishNonLauncher(from);
                 return;
+            }
             case HOME:
                 if (Apps.LAUNCHER.equals(from.getPackageName())) return; // já é a tela inicial
                 Intent home = new Intent(Intent.ACTION_MAIN);
